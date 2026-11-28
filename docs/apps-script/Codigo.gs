@@ -293,7 +293,7 @@ function probar() {
 function enviar(para, asunto, html, etiqueta) {
   if (!para || !/@/.test(para)) return;
   GmailApp.sendEmail(para, asunto, html.replace(/<[^>]+>/g, '').replace(/\n\s+/g, '\n').trim(), {
-    htmlBody: envoltorio(html), name: FIRMA,
+    htmlBody: envoltorio(html, etiqueta), name: FIRMA,
   });
   if (etiqueta) etiquetar(para, asunto, etiqueta);
 }
@@ -339,10 +339,13 @@ function detalle(d) {
   const items = (d.items || []).map((i) => `<li>${i.cantidad} × ${esc(i.nombre)} · ${pesos(i.cantidad * i.precio_unit)}</li>`).join('');
   return items ? `<ul>${items}</ul><p><b>Total: ${pesos(d.total)}</b></p>` : '';
 }
-function envoltorio(html) {
+function envoltorio(html, etiqueta) {
+  const desafio = etiqueta === 'Desafío';
+  const color = desafio ? '#7E6E9A' : '#C38065';
+  const titulo = desafio ? 'Desafío de Gratitud · Micelia' : 'Festival de Solsticio · Micelia';
   return `<div style="background:#F5F0EA;padding:24px;font-family:Arial,sans-serif;color:#2A4030;line-height:1.5">
-    <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:20px;padding:28px;border-top:8px solid #C38065">
-      <p style="margin:0 0 16px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#C38065;font-weight:bold">Festival de Solsticio · Micelia</p>
+    <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:20px;padding:28px;border-top:8px solid ${desafio ? '#A497BB' : color}">
+      <p style="margin:0 0 16px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${color};font-weight:bold">${titulo}</p>
       ${html}
     </div></div>`;
 }
