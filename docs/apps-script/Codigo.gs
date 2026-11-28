@@ -181,13 +181,14 @@ const TEXTOS = {
   desafio_dia: (dia, nombrePersona) => ({
     asunto: `🌿 Día ${dia.dia} del Desafío de Gratitud: ya está disponible`,
     cuerpo: `
-      <p>¡Buen día, ${nombre(nombrePersona)}!</p>
+      <p>¡Buen día!</p>
       <p>Ya podés ver el video del <b>Día ${dia.dia}</b>${dia.titulo && !/^d[ií]a \d+$/i.test(dia.titulo) ? `: <b>${esc(dia.titulo)}</b>` : ''}.</p>
       ${dia.descripcion ? `<p>${esc(dia.descripcion)}</p>` : ''}
       ${boton(SITIO + '/desafio', 'Ver el video de hoy')}
       <p>Elegí un momento tranquilo del día para tu práctica 💜</p>
       ${boton(CANAL_TELEGRAM, 'Canal de Respira y Transfórmate en Telegram')}
-      <p>Con gratitud,<br>${FIRMA}</p>
+      <p>Con gratitud,<br><b>Den</b><br>Respira y Transfórmate</p>
+      <p style="font-size:13px">Acompaña<br><b>${FIRMA}</b></p>
       <p style="font-size:12px;color:#888">Si no querés recibir más estos mails, respondé con la palabra BAJA.</p>`,
   }),
 
