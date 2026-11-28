@@ -26,7 +26,7 @@ export function MetodoPago({ valor, onChange, conMP }: { valor: string; onChange
     <fieldset className="space-y-2">
       <legend className="mb-1 text-sm font-bold">¿Cómo pagás?</legend>
       {conMP && op('mercadopago', 'Mercado Pago', 'Tarjeta de crédito o débito, o dinero en cuenta. Tu entrada se activa apenas se aprueba el pago.')}
-      {op('transferencia', 'Transferencia (sin recargo)', 'Transferís al alias de Micelia y subís el comprobante. Cuando lo validamos, se activa.')}
+      {op('transferencia', 'Transferencia (sin recargo)', 'Transferís al alias que te mostramos y subís el comprobante. Cuando lo validamos, se activa.')}
     </fieldset>
   )
 }

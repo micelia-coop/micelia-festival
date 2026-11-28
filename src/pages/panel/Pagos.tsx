@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import EstadoPedido from '../../components/EstadoPedido'
 import { Alerta, Button, Card, Input, Spinner } from '../../components/ui'
 import { useConfig } from '../../lib/config'
+import { useAuth } from '../../lib/auth'
 import { fechaHora, pesos } from '../../lib/format'
 import { rpc, supabase } from '../../lib/supabase'
 import type { PedidoEstado, PedidoPublico } from '../../lib/types'
@@ -15,6 +16,7 @@ type Pend = {
 
 export default function Pagos() {
   const { config } = useConfig()
+  const { puede } = useAuth()
   const [lista, setLista] = useState<Pend[] | null>(null)
   const [busca, setBusca] = useState('')
   const [encontrados, setEncontrados] = useState<Pend[] | null>(null)
@@ -103,10 +105,11 @@ export default function Pagos() {
           {msg.wa && <a href={msg.wa} target="_blank" rel="noreferrer" className="inline-block rounded-2xl bg-exito px-5 py-3 font-bold text-white">📲 Enviar por WhatsApp</a>}
         </div>
       )}
-      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); buscar() }}>
+      {!puede('admin') && <p className="text-sm text-bosque/70">Ves solo los pagos que te toca validar.</p>}
+      {puede('admin') && <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); buscar() }}>
         <Input placeholder="Buscar por código, nombre o WhatsApp" value={busca} onChange={(e) => setBusca(e.target.value)} />
         <Button>Buscar</Button>
-      </form>
+      </form>}
       {encontrados && (
         <section className="space-y-2">
           <h2 className="text-xl font-bold">Resultados ({encontrados.length})</h2>

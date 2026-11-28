@@ -15,9 +15,9 @@ const MiCuenta = lazy(() => import('./MiCuenta'))
 const Puerta = lazy(() => import('./Puerta'))
 const Sorteo = lazy(() => import('./Sorteo'))
 
-const SECCIONES: { to: string; label: string; rol: Rol | null }[] = [
+const SECCIONES: { to: string; label: string; rol: Rol | null; o?: Rol }[] = [
   { to: '', label: 'Inicio', rol: null },
-  { to: 'pagos', label: 'Pagos', rol: 'admin' },
+  { to: 'pagos', label: 'Pagos', rol: 'admin', o: 'desafio' },
   { to: 'puerta', label: 'Puerta', rol: 'puerta' },
   { to: 'sorteo', label: 'Sorteo', rol: 'admin' },
   { to: 'marcas', label: 'Marcas aliadas', rol: 'alianzas' },
@@ -46,7 +46,7 @@ function PanelInterno() {
       </div>
     </div>
   )
-  const visibles = SECCIONES.filter((s) => !s.rol || puede(s.rol))
+  const visibles = SECCIONES.filter((s) => !s.rol || puede(s.rol) || (s.o && puede(s.o)))
   const ruta = (rol: Rol, el: React.ReactNode) => (puede(rol) ? el : <Navigate to="/panel" replace />)
 
   return (
@@ -73,7 +73,7 @@ function PanelInterno() {
         <Suspense fallback={<Spinner />}>
           <Routes>
             <Route index element={<Inicio />} />
-            <Route path="pagos" element={ruta('admin', <Pagos />)} />
+            <Route path="pagos" element={puede('admin') || puede('desafio') ? <Pagos /> : <Navigate to="/panel" replace />} />
             <Route path="marcas" element={ruta('alianzas', <Marcas />)} />
             <Route path="desafio" element={ruta('desafio', <Desafio />)} />
             <Route path="avisos" element={ruta('admin', <Avisos />)} />

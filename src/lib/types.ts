@@ -3,7 +3,7 @@ export type Festival = {
   lugar?: string | null; lugar_direccion?: string | null; lugar_maps_url?: string | null; bajada?: string
   telegram_url?: string | null; instagram_url?: string | null; whatsapp_contacto?: string | null
 }
-export type Pago = { billetera?: string; alias?: string | null; cvu?: string | null; titular?: string | null }
+export type Pago = { billetera?: string | null; alias?: string | null; cvu?: string | null; titular?: string | null; cobra?: string | null }
 export type Ventas = { entradas_abiertas?: boolean; bolsas_abiertas?: boolean; mensaje_cerrado?: string; mercadopago?: boolean }
 export type DesafioCfg = { titulo?: string; bajada?: string; gestiona?: string; consentimiento?: string; canal_url?: string; canal_texto?: string; instagram_respira?: string }
 export type Faq = { p: string; r: string }[]
@@ -28,6 +28,7 @@ export type TipoEntrada = {
   id: string; nombre: string; descripcion: string | null; precio: number; cupo: number | null
   restantes: number | null; incluye_almuerzo: boolean; incluye_festival: boolean; valor_canje: number; orden: number
   pregunta_mat: boolean; descuento_bolsa?: boolean
+  pago_propio?: boolean; permite_mp?: boolean; pago_nombre?: string | null
 }
 
 export type Marca = {

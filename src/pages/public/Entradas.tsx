@@ -16,8 +16,11 @@ export default function Entradas() {
   const [cant, setCant] = useState<Record<string, number>>({})
   const [mats, setMats] = useState<Record<string, (boolean | null)[]>>({})
   const [metodo, setMetodo] = useState<Metodo>('transferencia')
-  const conMP = config.ventas.mercadopago === true
-  useEffect(() => { if (conMP) setMetodo('mercadopago') }, [conMP])
+  const elegidos = (tipos ?? []).filter((t) => (cant[t.id] ?? 0) > 0)
+  const mezcla = elegidos.some((t) => t.pago_propio) && elegidos.length > 1
+  const cobraOtro = elegidos.find((t) => t.pago_propio)
+  const conMP = config.ventas.mercadopago === true && !elegidos.some((t) => t.permite_mp === false)
+  useEffect(() => { setMetodo(conMP ? 'mercadopago' : 'transferencia') }, [conMP])
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
   const [codigo, setCodigo] = useState('')
@@ -137,14 +140,16 @@ export default function Entradas() {
                 </div>
                 {cod && <p className={`text-sm font-bold ${cod.ok ? 'text-exito' : 'text-error'}`}>{cod.mensaje}</p>}
               </div>
+              {cobraOtro && !mezcla && <Alerta>Esta entrada la cobra <strong>{cobraOtro.pago_nombre ?? 'otra cuenta'}</strong>: se paga por transferencia a su alias.</Alerta>}
               <MetodoPago valor={metodo} onChange={setMetodo} conMP={conMP} />
               {descuento > 0 && <p className="flex justify-between font-bold text-exito"><span>Descuento</span><span>− {pesos(descuento)}</span></p>}
               <div className="flex items-baseline justify-between border-t border-secundario pt-3">
                 <span className="font-bold">Total</span>
                 <span className="font-display text-3xl font-bold">{pesos(total)}</span>
               </div>
+              {mezcla && <Alerta tipo="alerta">La entrada de la mañana se compra <strong>en un pedido aparte</strong>, porque la cobra {cobraOtro?.pago_nombre ?? 'otra cuenta'}. Comprá primero una y después la otra.</Alerta>}
               {error && <Alerta tipo="error">{error}</Alerta>}
-              <Button grande disabled={enviando || !nTotal}>{enviando ? 'Reservando…' : metodo === 'mercadopago' ? 'Ir a pagar con Mercado Pago' : 'Continuar al pago'}</Button>
+              <Button grande disabled={enviando || !nTotal || mezcla}>{enviando ? 'Reservando…' : metodo === 'mercadopago' ? 'Ir a pagar con Mercado Pago' : 'Continuar al pago'}</Button>
             </Card>
           )}
         </form>

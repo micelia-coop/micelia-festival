@@ -110,7 +110,8 @@ function SeccionCfg({ clave, titulo, campos, valor, onGuardado }: { clave: strin
   )
 }
 
-type Tipo = { id: string; nombre: string; descripcion: string | null; precio: number; cupo: number | null; valor_canje: number; incluye_almuerzo: boolean; incluye_festival: boolean; pregunta_mat: boolean; descuento_bolsa: boolean; venta_online: boolean; activo: boolean; orden: number }
+type Tipo = { id: string; nombre: string; descripcion: string | null; precio: number; cupo: number | null; valor_canje: number; incluye_almuerzo: boolean; incluye_festival: boolean; pregunta_mat: boolean; descuento_bolsa: boolean; venta_online: boolean;
+  pago_alias: string | null; pago_titular: string | null; pago_cvu: string | null; pago_nombre: string | null; valida_rol: string; permite_mp: boolean; activo: boolean; orden: number }
 
 function TiposEntrada() {
   const [tipos, setTipos] = useState<Tipo[]>([])
@@ -137,11 +138,25 @@ function TiposEntrada() {
             <Field label="Valor de canje" hint="0 = no canjeable"><Input type="number" value={t.valor_canje} onChange={(e) => set(t.id, 'valor_canje', Number(e.target.value))} /></Field>
           </div>
           <div className="flex flex-wrap gap-4 text-sm font-semibold">
-            {(['incluye_almuerzo', 'incluye_festival', 'pregunta_mat', 'descuento_bolsa', 'venta_online', 'activo'] as const).map((k) => (
+            {(['incluye_almuerzo', 'incluye_festival', 'pregunta_mat', 'descuento_bolsa', 'permite_mp', 'venta_online', 'activo'] as const).map((k) => (
               <label key={k} className="flex items-center gap-2"><input type="checkbox" className="size-5 accent-bosque" checked={t[k]} onChange={(e) => set(t.id, k, e.target.checked)} />
-                {{ incluye_almuerzo: 'Incluye almuerzo', incluye_festival: 'Incluye festival', pregunta_mat: 'Pregunta si trae mat', descuento_bolsa: 'Da descuento en la Bolsa', venta_online: 'Se vende online', activo: 'Activo' }[k]}</label>
+                {{ incluye_almuerzo: 'Incluye almuerzo', incluye_festival: 'Incluye festival', pregunta_mat: 'Pregunta si trae mat', descuento_bolsa: 'Da descuento en la Bolsa', permite_mp: 'Se puede pagar con Mercado Pago', venta_online: 'Se vende online', activo: 'Activo' }[k]}</label>
             ))}
           </div>
+          <details className="rounded-xl bg-white p-3">
+            <summary className="cursor-pointer text-sm font-bold">Cobro por otra cuenta (vacío = cobra Micelia)</summary>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              <Field label="Quién cobra" hint="Ej: Respira y Transfórmate"><Input value={t.pago_nombre ?? ''} onChange={(e) => set(t.id, 'pago_nombre', e.target.value || null)} /></Field>
+              <Field label="Alias"><Input value={t.pago_alias ?? ''} onChange={(e) => set(t.id, 'pago_alias', e.target.value.trim() || null)} /></Field>
+              <Field label="Titular de la cuenta"><Input value={t.pago_titular ?? ''} onChange={(e) => set(t.id, 'pago_titular', e.target.value || null)} /></Field>
+              <Field label="CVU (opcional)"><Input value={t.pago_cvu ?? ''} onChange={(e) => set(t.id, 'pago_cvu', e.target.value.trim() || null)} /></Field>
+              <Field label="Valida estos pagos" hint="Además de las admin">
+                <select className="w-full rounded-xl border-2 border-secundario bg-white px-3 py-2" value={t.valida_rol} onChange={(e) => set(t.id, 'valida_rol', e.target.value)}>
+                  <option value="admin">Solo admin</option><option value="desafio">Rol Desafío (Den)</option><option value="alianzas">Rol Alianzas</option><option value="puerta">Rol Puerta</option>
+                </select>
+              </Field>
+            </div>
+          </details>
           <Button onClick={() => guardar(t)}>Guardar</Button>
         </div>
       ))}

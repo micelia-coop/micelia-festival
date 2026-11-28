@@ -45,6 +45,7 @@ export default function PagoTransferencia({ token, codigo, total, pago, yaSubido
         <div className="space-y-2">
           <Copiable etiqueta="Alias" valor={pago.alias} />
           <Copiable etiqueta="CVU" valor={pago.cvu} />
+          {pago.cobra && <p className="text-sm">Cobra: <strong>{pago.cobra}</strong></p>}
           {pago.titular && <p className="text-sm">Titular: <strong>{pago.titular}</strong>{pago.billetera ? ` · ${pago.billetera}` : ''}</p>}
           <Copiable etiqueta="En el concepto o referencia poné" valor={codigo} />
         </div>
