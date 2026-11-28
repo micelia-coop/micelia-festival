@@ -64,7 +64,12 @@ export default function PanelDesafio() {
               const { error } = await supabase.from('desafio_inscripciones').update({ email: nuevo }).eq('id', i.id)
               if (error) setMsg(/duplicate|unique/i.test(error.message) ? 'Error: ese email ya está inscripto.' : 'Error: ' + error.message)
               else { setInsc((l) => l.map((x) => (x.id === i.id ? { ...x, email: nuevo } : x))); setMsg(`Email de ${i.nombre} actualizado ✓`) }
-            }}>Cambiar email</button></li>)}
+            }}>Cambiar email</button>
+            <button className="text-xs font-bold underline" onClick={async () => {
+              if (!confirm(`¿Reenviar el mail de bienvenida a ${i.email}?`)) return
+              const { error } = await supabase.rpc('reenviar_bienvenida', { p_inscripcion: i.id })
+              setMsg(error ? 'Error: ' + error.message : `Bienvenida reenviada a ${i.email} ✓`)
+            }}>Reenviar bienvenida</button></li>)}
         </ul>
       </Card>
 

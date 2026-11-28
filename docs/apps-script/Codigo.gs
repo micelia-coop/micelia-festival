@@ -215,7 +215,7 @@ function doPost(e) {
     const destinatario = t.para || d.email || d.contacto_email;
     const etiqueta = etiquetaDe(pedido.evento);
     if (t.asunto && destinatario) enviar(destinatario, t.asunto, t.cuerpo, etiqueta);
-    if (t.aviso) enviar(casillaAvisos(), '[' + etiqueta + '] ' + t.aviso, t.avisoCuerpo || '', etiqueta);
+    if (t.aviso && !d.reenvio) enviar(casillaAvisos(), '[' + etiqueta + '] ' + t.aviso, t.avisoCuerpo || '', etiqueta);   // en un reenvío no avisamos de nuevo
     return respuesta('ok');
   } catch (err) {
     console.error(err);
