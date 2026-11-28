@@ -292,8 +292,11 @@ function probar() {
 
 function enviar(para, asunto, html, etiqueta) {
   if (!para || !/@/.test(para)) return;
-  GmailApp.sendEmail(para, asunto, html.replace(/<[^>]+>/g, '').replace(/\n\s+/g, '\n').trim(), {
-    htmlBody: envoltorio(html, etiqueta), name: FIRMA,
+  // MailApp (y no GmailApp) porque respeta los emojis del asunto y del texto.
+  MailApp.sendEmail({
+    to: para, subject: asunto, name: FIRMA,
+    body: html.replace(/<[^>]+>/g, '').replace(/\n\s+/g, '\n').trim(),
+    htmlBody: envoltorio(html, etiqueta),
   });
   if (etiqueta) etiquetar(para, asunto, etiqueta);
 }
