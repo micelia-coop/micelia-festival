@@ -214,8 +214,8 @@ function doPost(e) {
     const t = plantilla(d);
     const destinatario = t.para || d.email || d.contacto_email;
     const etiqueta = etiquetaDe(pedido.evento);
-    if (t.asunto && destinatario) enviar(destinatario, t.asunto, t.cuerpo, etiqueta);
-    if (t.aviso && !d.reenvio) enviar(casillaAvisos(), '[' + etiqueta + '] ' + t.aviso, t.avisoCuerpo || '', etiqueta);   // en un reenvío no avisamos de nuevo
+    if (t.asunto && destinatario) enviar(destinatario, t.asunto, t.cuerpo, etiqueta, false);
+    if (t.aviso && !d.reenvio) enviar(casillaAvisos(), '[' + etiqueta + '] ' + t.aviso, t.avisoCuerpo || '', etiqueta, true);   // en un reenvío no avisamos de nuevo
     return respuesta('ok');
   } catch (err) {
     console.error(err);
@@ -238,7 +238,7 @@ function enviarDesafioDiario() {
   for (const p of datos.pendientes.slice(0, cupo)) {
     try {
       const t = TEXTOS.desafio_dia(datos.dia, p.nombre);
-      enviar(p.email, t.asunto, t.cuerpo, 'Desafío');
+      enviar(p.email, t.asunto, t.cuerpo, 'Desafío', false);
       enviados.push(p.id);
     } catch (err) { console.error('No se pudo enviar a ' + p.email, err); }
   }
@@ -246,7 +246,7 @@ function enviarDesafioDiario() {
   const faltan = datos.pendientes.length - enviados.length;
   console.log(`Día ${datos.dia.dia}: enviados ${enviados.length}, sin enviar ${faltan}`);
   if (faltan > 0) enviar(casillaAvisos(), `[Desafío] ⚠️ Mail del día: faltaron ${faltan} por el límite diario de Gmail`,
-    '<p>Hoy no alcanzó el cupo de Gmail para mandar el mail del desafío a todas. Hay que ver otra forma de envío.</p>', 'Desafío');
+    '<p>Hoy no alcanzó el cupo de Gmail para mandar el mail del desafío a todas. Hay que ver otra forma de envío.</p>', 'Desafío', true);
 }
 
 /** Ejecutar UNA sola vez: programa el envío diario a las 6 am (hora de Mendoza). */
@@ -263,7 +263,7 @@ function probarDesafioDiario() {
   const datos = llamarSupabase('desafio_pendientes_hoy', { p_secreto: secreto, p_limite: 0 });
   const dia = datos.dia || { dia: 1, titulo: 'Ejemplo', descripcion: 'Hoy no hay un día publicado con video: esto es un ejemplo.' };
   const t = TEXTOS.desafio_dia(dia, 'Micelia');
-  enviar(casillaAvisos(), '[PRUEBA] ' + t.asunto, t.cuerpo, 'Desafío');
+  enviar(casillaAvisos(), '[PRUEBA] ' + t.asunto, t.cuerpo, 'Desafío', false);
   console.log('Inscriptas: ' + datos.total_inscriptas + ' · Día de hoy: ' + (datos.dia ? datos.dia.dia : 'ninguno publicado'));
 }
 
@@ -271,7 +271,7 @@ function avisarSiHayMuchas(total) {
   const props = PropertiesService.getScriptProperties();
   if (total >= ALERTA_INSCRIPTAS && !props.getProperty('ALERTA_ENVIADA')) {
     enviar(casillaAvisos(), `[Desafío] 📣 Ya hay ${total} inscriptas`,
-      `<p>Llegaron a ${total} inscriptas. El Gmail de Micelia manda unos 100 mails por día: conviene ver cómo seguimos con el mail diario.</p>`, 'Desafío');
+      `<p>Llegaron a ${total} inscriptas. El Gmail de Micelia manda unos 100 mails por día: conviene ver cómo seguimos con el mail diario.</p>`, 'Desafío', true);
     props.setProperty('ALERTA_ENVIADA', 'si');
   }
 }
@@ -288,18 +288,22 @@ function llamarSupabase(funcion, args) {
 /** Para probar desde el editor: Ejecutar → probar */
 function probar() {
   const t = TEXTOS.prueba();
-  enviar(casillaAvisos(), '[Festival] ' + t.aviso, t.avisoCuerpo, 'Festival');
+  enviar(casillaAvisos(), '[Festival] ' + t.aviso, t.avisoCuerpo, 'Festival', false);
 }
 
-function enviar(para, asunto, html, etiqueta) {
+/**
+ * estilo: 'Desafío' o 'Festival' (encabezado del mail).
+ * conEtiqueta: true solo para los avisos internos, así en Gmail cada etiqueta muestra únicamente esos avisos.
+ */
+function enviar(para, asunto, html, estilo, conEtiqueta) {
   if (!para || !/@/.test(para)) return;
   // MailApp (y no GmailApp) porque respeta los emojis del asunto y del texto.
   MailApp.sendEmail({
     to: para, subject: asunto, name: FIRMA,
     body: html.replace(/<[^>]+>/g, '').replace(/\n\s+/g, '\n').trim(),
-    htmlBody: envoltorio(html, etiqueta),
+    htmlBody: envoltorio(html, estilo),
   });
-  if (etiqueta) etiquetar(para, asunto, etiqueta);
+  if (estilo && conEtiqueta) etiquetar(para, asunto, estilo);
 }
 
 /** Pone la etiqueta (Desafío / Festival) al mail recién enviado. Si falla, no frena el envío. */
