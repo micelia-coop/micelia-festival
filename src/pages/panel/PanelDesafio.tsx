@@ -56,7 +56,15 @@ export default function PanelDesafio() {
               const { error } = await supabase.from('desafio_inscripciones').update({ baja: !i.baja }).eq('id', i.id)
               if (!error) setInsc((l) => l.map((x) => (x.id === i.id ? { ...x, baja: !i.baja } : x)))
               else setMsg('Error: ' + error.message)
-            }}>{i.baja ? 'Volver a enviar mails' : 'Dar de baja de los mails'}</button></li>)}
+            }}>{i.baja ? 'Volver a enviar mails' : 'Dar de baja de los mails'}</button>
+            <button className="text-xs font-bold underline" onClick={async () => {
+              const nuevo = prompt(`Nuevo email para ${i.nombre}:`, i.email)?.trim().toLowerCase()
+              if (!nuevo || nuevo === i.email) return
+              if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(nuevo)) { setMsg('Error: ese email no parece válido.'); return }
+              const { error } = await supabase.from('desafio_inscripciones').update({ email: nuevo }).eq('id', i.id)
+              if (error) setMsg(/duplicate|unique/i.test(error.message) ? 'Error: ese email ya está inscripto.' : 'Error: ' + error.message)
+              else { setInsc((l) => l.map((x) => (x.id === i.id ? { ...x, email: nuevo } : x))); setMsg(`Email de ${i.nombre} actualizado ✓`) }
+            }}>Cambiar email</button></li>)}
         </ul>
       </Card>
 
