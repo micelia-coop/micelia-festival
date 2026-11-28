@@ -18,7 +18,7 @@ export default function Layout() {
   const [abierto, setAbierto] = useState(false)
   const nav = NAV.filter((n) => !n.flag || config.sitio[n.flag])
   useEffect(() => {
-    document.title = config.sitio.teaser ? `${config.festival.organiza ?? 'Micelia Cooperativa'} · Próximamente` : `${config.festival.nombre} · Micelia`
+    document.title = `${config.festival.nombre} · ${config.festival.organiza ?? 'Micelia Cooperativa'}`
   }, [config.sitio.teaser, config.festival.nombre, config.festival.organiza])
   return (
     <div className="flex min-h-dvh flex-col">
