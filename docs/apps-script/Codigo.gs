@@ -36,12 +36,12 @@ const TEXTOS = {
       <p>Cada día se habilita un video nuevo, cortito, para practicar la gratitud a tu ritmo.
       Los vas a encontrar acá:</p>
       ${boton(SITIO + '/desafio', 'Ir al desafío')}
-      <p>Te recomendamos guardar ese link y elegir un momento del día para tu práctica.
-      Y sumate al canal de Telegram, donde te vamos avisando cada día:</p>
-      ${boton(CANAL_TELEGRAM, 'Sumate al Canal de Respira y Transfórmate')}
+      <p>Te recomendamos guardar ese link y elegir un momento del día para tu práctica.</p>
       <p>Y guardá esta fecha: el <b>sábado 19 de diciembre</b> cerramos el ciclo celebrando
       en comunidad en el <b>Festival de Solsticio</b>. Muy pronto te contamos más.</p>
-      <p>Con gratitud,<br>${FIRMA}</p>`,
+      <p>Te dejamos a mano el acceso a Telegram:</p>
+      ${boton(CANAL_TELEGRAM, 'Canal de Respira y Transfórmate en Telegram')}
+      <p>Con gratitud,<br><b>RyT &amp; Micelia</b></p>`,
     aviso: `Nueva inscripta al desafío: ${d.nombre}`,
     avisoCuerpo: lista({ Nombre: d.nombre, Email: d.email, WhatsApp: d.whatsapp, Instagram: ig(d.instagram),
       Ciudad: d.ciudad, '¿Cómo se enteró?': d.como_se_entero, 'Total de inscriptas': d.total_inscriptas }),
@@ -346,7 +346,7 @@ function detalle(d) {
 function envoltorio(html, etiqueta) {
   const desafio = etiqueta === 'Desafío';
   const color = desafio ? '#7E6E9A' : '#C38065';
-  const titulo = desafio ? 'Desafío de Gratitud · Micelia' : 'Festival de Solsticio · Micelia';
+  const titulo = desafio ? 'Desafío de Gratitud · por Respira y Transfórmate' : 'Festival de Solsticio · Micelia';
   return `<div style="background:#F5F0EA;padding:24px;font-family:Arial,sans-serif;color:#2A4030;line-height:1.5">
     <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:20px;padding:28px;border-top:8px solid ${desafio ? '#A497BB' : color}">
       <p style="margin:0 0 16px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${color};font-weight:bold">${titulo}</p>
