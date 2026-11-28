@@ -111,7 +111,7 @@ function SeccionCfg({ clave, titulo, campos, valor, onGuardado }: { clave: strin
 }
 
 type Tipo = { id: string; nombre: string; descripcion: string | null; precio: number; cupo: number | null; valor_canje: number; incluye_almuerzo: boolean; incluye_festival: boolean; pregunta_mat: boolean; descuento_bolsa: boolean; venta_online: boolean;
-  pago_alias: string | null; pago_titular: string | null; pago_cvu: string | null; pago_nombre: string | null; valida_rol: string; permite_mp: boolean; activo: boolean; orden: number }
+  pago_alias: string | null; pago_titular: string | null; pago_cvu: string | null; pago_nombre: string | null; valida_rol: string; permite_mp: boolean; pago_aviso_email?: string | null; activo: boolean; orden: number }
 
 function TiposEntrada() {
   const [tipos, setTipos] = useState<Tipo[]>([])
@@ -149,6 +149,7 @@ function TiposEntrada() {
               <Field label="Quién cobra" hint="Ej: Respira y Transfórmate"><Input value={t.pago_nombre ?? ''} onChange={(e) => set(t.id, 'pago_nombre', e.target.value || null)} /></Field>
               <Field label="Alias"><Input value={t.pago_alias ?? ''} onChange={(e) => set(t.id, 'pago_alias', e.target.value.trim() || null)} /></Field>
               <Field label="Titular de la cuenta"><Input value={t.pago_titular ?? ''} onChange={(e) => set(t.id, 'pago_titular', e.target.value || null)} /></Field>
+              <Field label="Email para avisos de pedidos" hint="Le llegan los pedidos nuevos y comprobantes de este tipo"><Input type="email" value={t.pago_aviso_email ?? ''} onChange={(e) => set(t.id, 'pago_aviso_email', e.target.value.trim() || null)} /></Field>
               <Field label="CVU (opcional)"><Input value={t.pago_cvu ?? ''} onChange={(e) => set(t.id, 'pago_cvu', e.target.value.trim() || null)} /></Field>
               <Field label="Valida estos pagos" hint="Además de las admin">
                 <select className="w-full rounded-xl border-2 border-secundario bg-white px-3 py-2" value={t.valida_rol} onChange={(e) => set(t.id, 'valida_rol', e.target.value)}>

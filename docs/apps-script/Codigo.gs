@@ -216,6 +216,12 @@ function doPost(e) {
     const etiqueta = etiquetaDe(pedido.evento);
     if (t.asunto && destinatario) enviar(destinatario, t.asunto, t.cuerpo, etiqueta, false);
     if (t.aviso && !d.reenvio) enviar(casillaAvisos(), '[' + etiqueta + '] ' + t.aviso, t.avisoCuerpo || '', etiqueta, true);   // en un reenvío no avisamos de nuevo
+    // Si el pedido lo cobra otra cuenta (ej. la Mañana → Respira y Transfórmate), le avisamos también a esa persona.
+    const avisoExtra = d.pago && d.pago.aviso_email;
+    if (t.aviso && avisoExtra && avisoExtra !== casillaAvisos() && /^pedido_(nuevo|comprobante_enviado)$/.test(pedido.evento)) {
+      enviar(avisoExtra, '[Festival · Mañana] ' + t.aviso,
+        (t.avisoCuerpo || '') + boton(SITIO + '/panel/pagos', 'Ver y validar en el panel'), etiqueta, false);
+    }
     return respuesta('ok');
   } catch (err) {
     console.error(err);
