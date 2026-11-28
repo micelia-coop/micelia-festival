@@ -199,6 +199,9 @@ const TEXTOS = {
 
 // ============================== MOTOR ==============================
 
+/** Etiqueta de Gmail según el tipo de mail. */
+function etiquetaDe(evento) { return /^desafio/.test(evento) ? 'Desafío' : 'Festival'; }
+
 function doPost(e) {
   try {
     const pedido = JSON.parse(e.postData.contents);
@@ -209,8 +212,9 @@ function doPost(e) {
     const d = pedido.datos || {};
     const t = plantilla(d);
     const destinatario = t.para || d.email || d.contacto_email;
-    if (t.asunto && destinatario) enviar(destinatario, t.asunto, t.cuerpo);
-    if (t.aviso) enviar(casillaAvisos(), '[Festival] ' + t.aviso, t.avisoCuerpo || '');
+    const etiqueta = etiquetaDe(pedido.evento);
+    if (t.asunto && destinatario) enviar(destinatario, t.asunto, t.cuerpo, etiqueta);
+    if (t.aviso) enviar(casillaAvisos(), '[' + etiqueta + '] ' + t.aviso, t.avisoCuerpo || '', etiqueta);
     return respuesta('ok');
   } catch (err) {
     console.error(err);
@@ -233,15 +237,15 @@ function enviarDesafioDiario() {
   for (const p of datos.pendientes.slice(0, cupo)) {
     try {
       const t = TEXTOS.desafio_dia(datos.dia, p.nombre);
-      enviar(p.email, t.asunto, t.cuerpo);
+      enviar(p.email, t.asunto, t.cuerpo, 'Desafío');
       enviados.push(p.id);
     } catch (err) { console.error('No se pudo enviar a ' + p.email, err); }
   }
   if (enviados.length) llamarSupabase('desafio_marcar_enviados', { p_secreto: secreto, p_dia: datos.dia.dia, p_ids: enviados });
   const faltan = datos.pendientes.length - enviados.length;
   console.log(`Día ${datos.dia.dia}: enviados ${enviados.length}, sin enviar ${faltan}`);
-  if (faltan > 0) enviar(casillaAvisos(), `[Festival] ⚠️ Mail del desafío: faltaron ${faltan} por el límite diario de Gmail`,
-    '<p>Hoy no alcanzó el cupo de Gmail para mandar el mail del desafío a todas. Hay que ver otra forma de envío.</p>');
+  if (faltan > 0) enviar(casillaAvisos(), `[Desafío] ⚠️ Mail del día: faltaron ${faltan} por el límite diario de Gmail`,
+    '<p>Hoy no alcanzó el cupo de Gmail para mandar el mail del desafío a todas. Hay que ver otra forma de envío.</p>', 'Desafío');
 }
 
 /** Ejecutar UNA sola vez: programa el envío diario a las 6 am (hora de Mendoza). */
@@ -258,15 +262,15 @@ function probarDesafioDiario() {
   const datos = llamarSupabase('desafio_pendientes_hoy', { p_secreto: secreto, p_limite: 0 });
   const dia = datos.dia || { dia: 1, titulo: 'Ejemplo', descripcion: 'Hoy no hay un día publicado con video: esto es un ejemplo.' };
   const t = TEXTOS.desafio_dia(dia, 'Micelia');
-  enviar(casillaAvisos(), '[PRUEBA] ' + t.asunto, t.cuerpo);
+  enviar(casillaAvisos(), '[PRUEBA] ' + t.asunto, t.cuerpo, 'Desafío');
   console.log('Inscriptas: ' + datos.total_inscriptas + ' · Día de hoy: ' + (datos.dia ? datos.dia.dia : 'ninguno publicado'));
 }
 
 function avisarSiHayMuchas(total) {
   const props = PropertiesService.getScriptProperties();
   if (total >= ALERTA_INSCRIPTAS && !props.getProperty('ALERTA_ENVIADA')) {
-    enviar(casillaAvisos(), `[Festival] 📣 Ya hay ${total} inscriptas al desafío`,
-      `<p>Llegaron a ${total} inscriptas. El Gmail de Micelia manda unos 100 mails por día: conviene ver cómo seguimos con el mail diario.</p>`);
+    enviar(casillaAvisos(), `[Desafío] 📣 Ya hay ${total} inscriptas`,
+      `<p>Llegaron a ${total} inscriptas. El Gmail de Micelia manda unos 100 mails por día: conviene ver cómo seguimos con el mail diario.</p>`, 'Desafío');
     props.setProperty('ALERTA_ENVIADA', 'si');
   }
 }
@@ -283,14 +287,25 @@ function llamarSupabase(funcion, args) {
 /** Para probar desde el editor: Ejecutar → probar */
 function probar() {
   const t = TEXTOS.prueba();
-  enviar(casillaAvisos(), '[Festival] ' + t.aviso, t.avisoCuerpo);
+  enviar(casillaAvisos(), '[Festival] ' + t.aviso, t.avisoCuerpo, 'Festival');
 }
 
-function enviar(para, asunto, html) {
+function enviar(para, asunto, html, etiqueta) {
   if (!para || !/@/.test(para)) return;
   GmailApp.sendEmail(para, asunto, html.replace(/<[^>]+>/g, '').replace(/\n\s+/g, '\n').trim(), {
     htmlBody: envoltorio(html), name: FIRMA,
   });
+  if (etiqueta) etiquetar(para, asunto, etiqueta);
+}
+
+/** Pone la etiqueta (Desafío / Festival) al mail recién enviado. Si falla, no frena el envío. */
+function etiquetar(para, asunto, nombreEtiqueta) {
+  try {
+    const etiqueta = GmailApp.getUserLabelByName(nombreEtiqueta) || GmailApp.createLabel(nombreEtiqueta);
+    const q = 'in:sent to:' + para + ' subject:"' + asunto.replace(/"/g, '') + '" newer_than:1d';
+    const hilos = GmailApp.search(q, 0, 1);
+    if (hilos.length) hilos[0].addLabel(etiqueta);
+  } catch (err) { console.error('etiquetar', err); }
 }
 
 function casillaAvisos() {
