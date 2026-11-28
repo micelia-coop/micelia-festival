@@ -47,7 +47,8 @@ Deno.serve(async (req) => {
         failure: `${SITIO}/p/${p.token}?mp=error`,
       },
       auto_return: 'approved',
-      notification_url: `${Deno.env.get('SUPABASE_URL')}/functions/v1/mp-webhook`,
+      // Dirección de la función que recibe el aviso de pago (en el panel de Supabase quedó como "rapid-endpoint").
+      notification_url: Deno.env.get('MP_WEBHOOK_URL') ?? `${Deno.env.get('SUPABASE_URL')}/functions/v1/rapid-endpoint`,
       statement_descriptor: 'MICELIA',
     }
 
