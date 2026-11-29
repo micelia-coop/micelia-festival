@@ -35,7 +35,10 @@ export default function Entradas() {
   useEffect(() => { rpc<TipoEntrada[]>('tipos_entrada_disponibles').then(setTipos).catch((e) => setError(e.message)) }, [])
 
   const subtotal = (tipos ?? []).reduce((s, t) => s + (cant[t.id] ?? 0) * t.precio, 0)
-  const descuento = cod?.ok && cod.pct ? Math.min(Math.round(subtotal * Number(cod.pct) / 100), subtotal) : 0
+  // El código descuenta solo las entradas que cobra Micelia, redondeando por entrada (igual que el servidor).
+  const descuento = cod?.ok && cod.pct
+    ? Math.min((tipos ?? []).filter((t) => !t.pago_propio).reduce((s, t) => s + (cant[t.id] ?? 0) * Math.round(t.precio * Number(cod.pct) / 100), 0), subtotal)
+    : 0
   const total = subtotal - descuento
   const nTotal = Object.values(cant).reduce((a, b) => a + b, 0)
 
@@ -132,14 +135,14 @@ export default function Entradas() {
             <Card className="h-fit space-y-4 md:sticky md:top-24">
               <h2 className="text-xl font-bold">Tus datos</h2>
               <DatosComprador />
-              <div className="space-y-2">
-                <p className="text-sm font-bold">¿Tenés un código de una marca aliada?</p>
+              {!(cobraOtro && !mezcla) && <div className="space-y-2">
+                <p className="text-sm font-bold">¿Tenés un código de comunidad?</p>
                 <div className="flex gap-2">
                   <Input placeholder="CÓDIGO" value={codigo} autoCapitalize="characters" onChange={(e) => { setCodigo(e.target.value.toUpperCase()); setCod(null) }} aria-label="Código de descuento" />
                   <Button type="button" variante="suave" onClick={aplicarCodigo}>Aplicar</Button>
                 </div>
                 {cod && <p className={`text-sm font-bold ${cod.ok ? 'text-exito' : 'text-error'}`}>{cod.mensaje}</p>}
-              </div>
+              </div>}
               {cobraOtro && !mezcla && <Alerta>Esta entrada la cobra <strong>{cobraOtro.pago_nombre ?? 'otra cuenta'}</strong>: se paga por transferencia a su alias.</Alerta>}
               <MetodoPago valor={metodo} onChange={setMetodo} conMP={conMP} />
               {descuento > 0 && <p className="flex justify-between font-bold text-exito"><span>Descuento</span><span>− {pesos(descuento)}</span></p>}
