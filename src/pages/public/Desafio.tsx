@@ -14,6 +14,10 @@ export default function Desafio() {
   const [dias, setDias] = useState<Dia[]>([])
 
   useEffect(() => { rpc<Dia[]>('desafio_grilla').then(setDias).catch(() => {}) }, [])
+  // Si llega desde el mail (#dias), vamos directo a la grilla de videos.
+  useEffect(() => {
+    if (dias.length && window.location.hash === '#dias') document.getElementById('dias')?.scrollIntoView({ behavior: 'smooth' })
+  }, [dias.length])
 
   return (
     <div className="space-y-8">
@@ -29,7 +33,7 @@ export default function Desafio() {
       <div className="grid gap-6 md:grid-cols-[1fr_1.2fr]">
         <Inscripcion consentimiento={d.consentimiento} gestiona={d.gestiona}
           canalUrl={d.canal_url ?? 'https://t.me/miceliacomunidad/85'} canalTexto={d.canal_texto ?? 'Sumate al Canal de Respira y Transfórmate'} />
-        <section>
+        <section id="dias" className="scroll-mt-24">
           <h2 className="mb-3 text-2xl font-bold">Los 21 días</h2>
           <ol className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {dias.map((x) => (

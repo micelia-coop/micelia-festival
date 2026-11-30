@@ -184,7 +184,8 @@ const TEXTOS = {
       <p>¡Buen día!</p>
       <p>Ya podés ver el video del <b>Día ${dia.dia}</b>${dia.titulo && !/^d[ií]a \d+$/i.test(dia.titulo) ? `: <b>${esc(dia.titulo)}</b>` : ''}.</p>
       ${dia.descripcion ? `<p>${esc(dia.descripcion)}</p>` : ''}
-      ${boton(SITIO + '/desafio', 'Ver el video de hoy')}
+      ${boton(dia.youtube_url || (SITIO + '/desafio#dias'), 'Ver el video de hoy')}
+      <p style="font-size:13px"><a href="${SITIO}/desafio#dias" style="color:#2A4030">Ver todos los días del desafío</a></p>
       <p>Elegí un momento tranquilo del día para tu práctica 💜</p>
       ${boton(CANAL_TELEGRAM, 'Canal de Respira y Transfórmate en Telegram')}
       <p>Con gratitud,<br><b>Den</b><br>Respira y Transfórmate</p>
