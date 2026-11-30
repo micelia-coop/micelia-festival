@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Alerta, Button, Card, Field, Input, Select, Titulo } from '../../components/ui'
 import { BotonRed, IconoInstagram, urlInstagram } from '../../components/Iconos'
 import { useConfig } from '../../lib/config'
@@ -7,19 +7,11 @@ import { rpc } from '../../lib/supabase'
 
 type Dia = { dia: number; fecha: string; habilitado: boolean; titulo: string | null; descripcion: string | null; youtube_url: string | null }
 
-function youtubeId(url: string): string | null {
-  const m = url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/)
-  return m ? m[1] : null
-}
 
 export default function Desafio() {
   const { config } = useConfig()
   const d = config.desafio
   const [dias, setDias] = useState<Dia[]>([])
-  const [abierto, setAbierto] = useState<number | null>(null)
-  const videoRef = useRef<HTMLDivElement | null>(null)
-  // Al abrir un día, bajamos hasta el video (en el celular queda debajo de la grilla).
-  useEffect(() => { if (abierto !== null) setTimeout(() => videoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) }, [abierto])
 
   useEffect(() => { rpc<Dia[]>('desafio_grilla').then(setDias).catch(() => {}) }, [])
 
@@ -42,36 +34,22 @@ export default function Desafio() {
           <ol className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {dias.map((x) => (
               <li key={x.dia}>
-                <button disabled={!x.habilitado} onClick={() => setAbierto(abierto === x.dia ? null : x.dia)}
-                  className={`w-full rounded-2xl p-3 text-left ${x.habilitado ? 'bg-lavanda text-bosque' : 'bg-white/60 text-bosque/60 ring-1 ring-secundario'}`}
-                  aria-label={x.habilitado ? `Día ${x.dia}: ver video` : `Día ${x.dia}: se habilita el ${fechaCorta(diaLocal(x.fecha))}`}>
-                  <span className="block font-display text-2xl font-bold">{x.dia}</span>
-                  <span className="text-xs font-bold">{x.habilitado ? '▶ Ver' : `🔒 ${fechaCorta(diaLocal(x.fecha))}`}</span>
-                </button>
+                {x.habilitado && x.youtube_url ? (
+                  <a href={x.youtube_url} target="_blank" rel="noreferrer" aria-label={`Día ${x.dia}: ver el video en YouTube`}
+                    className="block w-full rounded-2xl bg-lavanda p-3 text-left text-bosque">
+                    <span className="block font-display text-2xl font-bold">{x.dia}</span>
+                    <span className="text-xs font-bold">▶ Ver</span>
+                  </a>
+                ) : (
+                  <div className="w-full rounded-2xl bg-white/60 p-3 text-bosque/60 ring-1 ring-secundario"
+                    aria-label={x.habilitado ? `Día ${x.dia}: el video se carga muy pronto` : `Día ${x.dia}: se habilita el ${fechaCorta(diaLocal(x.fecha))}`}>
+                    <span className="block font-display text-2xl font-bold">{x.dia}</span>
+                    <span className="text-xs font-bold">{x.habilitado ? 'Muy pronto' : `🔒 ${fechaCorta(diaLocal(x.fecha))}`}</span>
+                  </div>
+                )}
               </li>
             ))}
           </ol>
-          {abierto !== null && (() => {
-            const x = dias.find((y) => y.dia === abierto)!
-            const id = x.youtube_url ? youtubeId(x.youtube_url) : null
-            return (
-              <div ref={videoRef} className="scroll-mt-24">
-              <Card className="mt-4" acento="var(--color-lavanda)">
-                <h3 className="text-xl font-bold">Día {x.dia}{x.titulo ? ` · ${x.titulo}` : ''}</h3>
-                {x.descripcion && <p className="mt-1 text-bosque/80">{x.descripcion}</p>}
-                {id ? (
-                  <div className="mt-3 aspect-video overflow-hidden rounded-2xl">
-                    <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${id}`}
-                      title={`Video del día ${x.dia}`} allow="accelerometer; encrypted-media; picture-in-picture" allowFullScreen />
-                  </div>
-                ) : null}
-                {x.youtube_url ? (
-                  <a className="mt-3 inline-block text-sm font-bold underline" href={x.youtube_url} target="_blank" rel="noreferrer">¿No se ve? Abrilo en YouTube ↗</a>
-                ) : <p className="mt-2">El video se carga muy pronto.</p>}
-              </Card>
-              </div>
-            )
-          })()}
         </section>
       </div>
     </div>
