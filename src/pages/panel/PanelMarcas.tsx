@@ -7,6 +7,7 @@ import { copiarTexto } from '../../lib/copiar'
 import { useConfig } from '../../lib/config'
 import { propuestaCompleta, type NivelTxt, type PropuestaTxt } from '../../lib/propuesta'
 import type { Marca, Producto } from '../../lib/types'
+import Seguimiento, { COMOS, ESTADOS_SEG, ROLES } from './Seguimiento'
 
 const TIPOS = ['guardiana', 'feriante', 'invitada', 'micelia', 'gastronomia', 'alianza']
 const ESTADOS = ['postulada', 'confirmada', 'rechazada'] as const
@@ -22,6 +23,7 @@ async function subirImagen(bucket: string, carpeta: string, file: File): Promise
 export default function PanelMarcas() {
   const [marcas, setMarcas] = useState<Marca[] | null>(null)
   const [filtro, setFiltro] = useState<(typeof ESTADOS)[number]>('confirmada')
+  const [vista, setVista] = useState<'seguimiento' | 'fichas'>('seguimiento')
   const [sel, setSel] = useState<Marca | null>(null)
   const [invitada, setInvitada] = useState<Marca | null>(null)
 
@@ -52,6 +54,15 @@ export default function PanelMarcas() {
       <div className="flex flex-wrap items-center justify-between gap-2"><h1 className="text-3xl font-bold">Marcas aliadas</h1>
         <div className="flex flex-wrap gap-2"><Button onClick={() => nueva(true)}>+ Invitar marca a registrarse</Button><Button variante="suave" onClick={() => nueva(false)}>+ Cargarla yo</Button></div></div>
       <p className="text-sm text-bosque/70"><strong>Invitar:</strong> ponés solo el nombre y le mandás un link privado para que la marca complete sus datos, logo y productos. <strong>Cargarla yo:</strong> completás vos toda la ficha.</p>
+      <div className="grid grid-cols-2 gap-2 rounded-2xl bg-secundario/50 p-1" role="tablist">
+        {([['seguimiento', '📋 Seguimiento'], ['fichas', '🗂️ Fichas y herramientas']] as const).map(([v, t]) => (
+          <button key={v} role="tab" aria-selected={vista === v} onClick={() => setVista(v)} className={`rounded-xl py-2 font-bold ${vista === v ? 'bg-bosque text-white' : ''}`}>{t}</button>
+        ))}
+      </div>
+      {vista === 'seguimiento' && marcas && (
+        <Seguimiento marcas={marcas} onAbrir={setSel} onCambio={(id, c) => setMarcas((ms) => ms && ms.map((x) => (x.id === id ? { ...x, ...c } : x)))} />
+      )}
+      {vista === 'fichas' && <>
       <InvitarSponsor />
       <FormulariosNivel />
       <ReporteCodigos />
@@ -79,6 +90,7 @@ export default function PanelMarcas() {
           ))}
         </ul>
       )}
+      </>}
     </div>
   )
 }
@@ -139,6 +151,19 @@ function EditorMarca({ marca, onVolver }: { marca: Marca; onVolver: () => void }
         <label className="flex items-center gap-2 font-bold"><input type="checkbox" className="size-5 accent-bosque" checked={m.en_guia_regalos} onChange={(e) => set('en_guia_regalos', e.target.checked)} /> Aparece en la Guía de regalos</label>
         <label className="flex items-center gap-2 font-bold"><input type="checkbox" className="size-5 accent-bosque" checked={m.participa_festival} onChange={(e) => set('participa_festival', e.target.checked)} /> Participa del festival</label>
         <Field label="Contacto interno (no se publica)"><Input value={m.contacto_interno ?? ''} onChange={(e) => set('contacto_interno', e.target.value)} /></Field>
+        <div className="md:col-span-2 mt-2 border-t border-secundario pt-3"><p className="font-bold">Seguimiento de la convocatoria</p></div>
+        <Field label="Contacto (nombre)"><Input value={m.contacto_nombre ?? ''} onChange={(e) => set('contacto_nombre', e.target.value || null)} /></Field>
+        <Field label="Instagram, WhatsApp o mail"><Input value={m.contacto_via ?? ''} onChange={(e) => set('contacto_via', e.target.value || null)} /></Field>
+        <Field label="Rol"><Select value={m.rol ?? ''} onChange={(e) => set('rol', e.target.value || null)}><option value="">—</option>{[...new Set([...ROLES, ...(m.rol ? [m.rol] : [])])].map((x) => <option key={x}>{x}</option>)}</Select></Field>
+        <Field label="Nivel sugerido"><Input value={m.nivel_sugerido ?? ''} onChange={(e) => set('nivel_sugerido', e.target.value || null)} /></Field>
+        <Field label="Quién la contacta"><Input list="lista-responsables-ed" value={m.responsable ?? ''} onChange={(e) => set('responsable', e.target.value || null)} />
+          <datalist id="lista-responsables-ed">{['Vane', 'Jess', 'Estefi', 'Ludmi', 'Den'].map((p) => <option key={p} value={p} />)}</datalist></Field>
+        <Field label="Cómo"><Select value={m.como ?? ''} onChange={(e) => set('como', e.target.value || null)}><option value="">—</option>{[...new Set([...COMOS, ...(m.como ? [m.como] : [])])].map((x) => <option key={x}>{x}</option>)}</Select></Field>
+        <Field label="Fecha del 1.er contacto"><Input type="date" value={m.primer_contacto ?? ''} onChange={(e) => set('primer_contacto', e.target.value || null)} /></Field>
+        <Field label="Estado"><Select value={m.seguimiento_estado ?? 'Por contactar'} onChange={(e) => set('seguimiento_estado', e.target.value)}>{[...new Set([...ESTADOS_SEG, ...(m.seguimiento_estado ? [m.seguimiento_estado] : [])])].map((x) => <option key={x}>{x}</option>)}</Select></Field>
+        <Field label="Próximo paso"><Textarea rows={2} value={m.proximo_paso ?? ''} onChange={(e) => set('proximo_paso', e.target.value || null)} /></Field>
+        <Field label="Fecha de seguimiento"><Input type="date" value={m.seguimiento_fecha ?? ''} onChange={(e) => set('seguimiento_fecha', e.target.value || null)} /></Field>
+        <label className="flex items-center gap-2 font-bold"><input type="checkbox" className="size-5 accent-bosque" checked={!!m.pago} onChange={(e) => set('pago', e.target.checked)} /> Pago recibido</label>
         <Field label="Notas internas"><Textarea value={m.notas_internas ?? ''} onChange={(e) => set('notas_internas', e.target.value)} /></Field>
         <div className="flex items-center gap-3">
           {m.logo_path && <img src={urlPublica('marcas', m.logo_path)} alt="" className="size-16 rounded-2xl object-cover" />}
