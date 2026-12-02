@@ -15,7 +15,7 @@ const ESTADOS = ['postulada', 'confirmada', 'rechazada'] as const
 async function subirImagen(bucket: string, carpeta: string, file: File): Promise<string> {
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '')
   const path = `${carpeta}/${Date.now()}.${ext}`
-  const { error } = await supabase.storage.from(bucket).upload(path, file, { contentType: file.type || undefined, upsert: true })
+  const { error } = await supabase.storage.from(bucket).upload(path, file, { contentType: file.type || undefined })
   if (error) throw new Error('No se pudo subir la imagen: ' + error.message)
   return path
 }
