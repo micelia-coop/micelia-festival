@@ -39,7 +39,7 @@ export default function Marcas({ embebido }: { embebido?: boolean } = {}) {
                 <Link to={`/marcas/${m.slug}`} className="block h-full rounded-3xl bg-superficie p-3 shadow-sm ring-1 ring-secundario/60">
                   <div className="mb-2 flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-fondo">
                     {m.logo_path
-                      ? <img src={urlPublica('marcas', m.logo_path)} alt={`Logo de ${m.nombre}`} className="h-full w-full object-cover" loading="lazy" />
+                      ? <img src={urlPublica('marcas', m.logo_path)} alt={`Logo de ${m.nombre}`} className="h-full w-full bg-white object-contain p-2" loading="lazy" />
                       : <span className="font-display text-4xl font-bold text-amor">{m.nombre.slice(0, 1)}</span>}
                   </div>
                   <p className="font-bold leading-tight">{m.nombre}</p>

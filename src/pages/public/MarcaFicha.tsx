@@ -33,7 +33,7 @@ export default function MarcaFicha() {
       <Link to="/marcas" className="font-bold underline">← Todas las marcas</Link>
       <header className="flex items-center gap-4">
         <div className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-3xl bg-superficie ring-1 ring-secundario">
-          {m.logo_path ? <img src={urlPublica('marcas', m.logo_path)} alt={`Logo de ${m.nombre}`} className="h-full w-full object-cover" />
+          {m.logo_path ? <img src={urlPublica('marcas', m.logo_path)} alt={`Logo de ${m.nombre}`} className="h-full w-full bg-white object-contain p-2" />
             : <span className="font-display text-5xl font-bold text-amor">{m.nombre.slice(0, 1)}</span>}
         </div>
         <div>

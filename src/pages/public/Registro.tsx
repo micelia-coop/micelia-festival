@@ -92,7 +92,7 @@ export default function Registro() {
           <Field label="WhatsApp para pedidos" hint="Es el que va a figurar en la guía para que te escriban"><Input name="whatsapp" type="tel" defaultValue={r.whatsapp ?? ''} /></Field>
           <Field label="Web (opcional)"><Input name="web" defaultValue={r.web ?? ''} /></Field>
           <div className="flex items-center gap-3">
-            {logo && <img src={urlPublica('marcas', logo)} alt="Logo" className="size-20 rounded-2xl object-cover ring-1 ring-secundario" />}
+            {logo && <img src={urlPublica('marcas', logo)} alt="Logo" className="size-20 rounded-2xl bg-white object-contain p-1 ring-1 ring-secundario" />}
             <label className="cursor-pointer rounded-2xl bg-secundario/60 px-4 py-3 font-bold">
               {subiendo === 'logo' ? 'Subiendo…' : logo ? 'Cambiar logo' : 'Subir logo'}
               <input type="file" accept="image/*" className="sr-only" onChange={subirLogo} />

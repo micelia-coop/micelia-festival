@@ -166,7 +166,7 @@ function EditorMarca({ marca, onVolver }: { marca: Marca; onVolver: () => void }
         <label className="flex items-center gap-2 font-bold"><input type="checkbox" className="size-5 accent-bosque" checked={!!m.pago} onChange={(e) => set('pago', e.target.checked)} /> Pago recibido</label>
         <Field label="Notas internas"><Textarea value={m.notas_internas ?? ''} onChange={(e) => set('notas_internas', e.target.value)} /></Field>
         <div className="flex items-center gap-3">
-          {m.logo_path && <img src={urlPublica('marcas', m.logo_path)} alt="" className="size-16 rounded-2xl object-cover" />}
+          {m.logo_path && <img src={urlPublica('marcas', m.logo_path)} alt="" className="size-16 rounded-2xl bg-white object-contain p-1 ring-1 ring-secundario" />}
           <label className="cursor-pointer rounded-2xl bg-secundario/60 px-4 py-3 font-bold">Subir logo<input type="file" accept="image/*" className="sr-only" onChange={logo} /></label>
         </div>
       </Card>
