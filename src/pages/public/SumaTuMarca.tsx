@@ -45,13 +45,22 @@ export default function SumaTuMarca() {
             <Field label="Web (opcional)"><Input name="web" /></Field>
             <fieldset className="space-y-2">
               <legend className="mb-1 text-sm font-bold">¿Qué nivel te interesa?</legend>
-              {[...niveles.map((n, i) => [n.nombre, `${['🌱', '🌿', '🌳'][i]} ${n.nombre} · ${lineas(n.aportas).slice(0, 2).join(' + ')}`]),
-                ['A definir', 'Todavía no sé, quiero conversarlo']].map(([v, t]) => (
-                <label key={v} className={`flex cursor-pointer gap-3 rounded-2xl p-3 ring-2 ${nivel === v ? 'bg-secundario/40 ring-bosque' : 'ring-secundario'}`}>
-                  <input type="radio" name="nivel" required checked={nivel === v} onChange={() => setNivel(v)} className="mt-1 size-5 accent-bosque" />
-                  <span className="font-semibold">{t}</span>
+              {niveles.map((n, i) => (
+                <label key={n.nombre} className={`flex cursor-pointer gap-3 rounded-2xl p-3 ring-2 ${nivel === n.nombre ? 'bg-secundario/40 ring-bosque' : 'ring-secundario'}`}>
+                  <input type="radio" name="nivel" required checked={nivel === n.nombre} onChange={() => setNivel(n.nombre)} className="mt-1 size-5 shrink-0 accent-bosque" />
+                  <span className="space-y-1 text-sm">
+                    <strong className="block text-base">{['🌱', '🌿', '🌳'][i]} Nivel {n.nombre}</strong>
+                    {n.para && <span className="block text-bosque/70">{n.para}</span>}
+                    <span className="block"><strong>Aportás:</strong> {lineas(n.aportas).join(' · ')}</span>
+                    <span className="block"><strong>Recibís:</strong> {lineas(n.recibis).join(' · ')}</span>
+                    {n.nota && <span className="block font-semibold">⏰ {n.nota}</span>}
+                  </span>
                 </label>
               ))}
+              <label className={`flex cursor-pointer gap-3 rounded-2xl p-3 ring-2 ${nivel === 'A definir' ? 'bg-secundario/40 ring-bosque' : 'ring-secundario'}`}>
+                <input type="radio" name="nivel" required checked={nivel === 'A definir'} onChange={() => setNivel('A definir')} className="mt-1 size-5 shrink-0 accent-bosque" />
+                <span className="font-semibold">Todavía no sé, quiero conversarlo</span>
+              </label>
             </fieldset>
             {nivel === niveles[1]?.nombre && <Field label="¿Qué actividad o taller propondrías?" hint="Máximo 1 hora"><Textarea name="actividad" rows={2} /></Field>}
             <Field label="Tu nombre (persona de contacto)" hint="No se publica"><Input name="contacto_nombre" required autoComplete="name" /></Field>
