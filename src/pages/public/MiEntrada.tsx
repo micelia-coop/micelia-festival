@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom'
 import QrCode from '../../components/QrCode'
 import { Alerta, Spinner } from '../../components/ui'
 import { pctDescuentoBolsa, useConfig } from '../../lib/config'
-import { diaLocal, fechaLarga, hora } from '../../lib/format'
+import { diaLocal, fechaLarga, hora, pesos } from '../../lib/format'
 import { rpc } from '../../lib/supabase'
 import type { EntradaPublica } from '../../lib/types'
 import { origen } from '../../lib/whatsapp'
@@ -27,7 +27,9 @@ export default function MiEntrada() {
   if (e.tipo.incluye_almuerzo) estados.push(e.almuerzo_at ? `Almuerzo retirado ${hora(e.almuerzo_at)}` : 'Almuerzo disponible')
   if (e.tipo.pregunta_mat && e.trae_mat != null) estados.push(e.trae_mat ? '🧘 Trae su mat' : '🧘 Le prestamos mat')
   const pct = pctDescuentoBolsa(config)
-  if (e.tipo.descuento_bolsa && pct) estados.push(e.descuento_bolsa_usado ? '🎁 Descuento en bolsa usado' : `🎁 ${pct}% off en la Bolsa Ritual`)
+  const ben = e.beneficio_bolsa
+  const txtBen = ben?.tipo === 'canje' ? `100% canjeable en la Bolsa (${pesos(ben.monto ?? 0)})` : ben?.tipo === 'pct' ? `${ben.pct}% off en la Bolsa` : pct ? `${pct}% off en la Bolsa` : null
+  if (e.tipo.descuento_bolsa && txtBen) estados.push(e.descuento_bolsa_usado ? '🎁 Beneficio en la bolsa usado' : `🎁 ${txtBen}`)
   if (e.canje) estados.push(`Canjeada en ${e.canje.puesto} · ${hora(e.canje.at)}`)
 
   return (
@@ -54,7 +56,7 @@ export default function MiEntrada() {
         <ul className="list-disc space-y-1 pl-5 text-sm">
           <li>Mostrá este QR en la puerta para registrar tu ingreso. Así participás del <strong>sorteo de premios</strong> al final del festival con tu número.</li>
           {e.tipo.incluye_almuerzo && <li>En La Tregua, mostralo para retirar tu almuerzo (bebida + tapeo).</li>}
-          {e.tipo.descuento_bolsa && pct && !e.descuento_bolsa_usado && <li>Tenés <strong>{pct}% de descuento en la Bolsa Ritual</strong>: online, ingresando el código <strong>{e.codigo_corto}</strong> al comprarla, o en el festival mostrando este QR. Se usa una sola vez.</li>}
+          {e.tipo.descuento_bolsa && txtBen && !e.descuento_bolsa_usado && <li>Tu entrada tiene un beneficio en la Bolsa Celestial: <strong>{txtBen}</strong>. Usalo online ingresando el código <strong>{e.codigo_corto}</strong> al comprarla, o en el festival mostrando este QR. Se usa una sola vez.</li>}
           <li>Subí el brillo de la pantalla para que se lea mejor. 🌞</li>
         </ul>
       </div>

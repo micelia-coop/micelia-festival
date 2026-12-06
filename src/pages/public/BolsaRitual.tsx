@@ -28,7 +28,7 @@ export default function BolsaRitual() {
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
   const [codigo, setCodigo] = useState('')
-  const [desc, setDesc] = useState<{ ok: boolean; pct?: number; mensaje: string } | null>(null)
+  const [desc, setDesc] = useState<{ ok: boolean; tipo?: 'canje' | 'pct'; pct?: number; monto?: number; mensaje: string } | null>(null)
   const pctConfig = pctDescuentoBolsa(config)
   const abiertas = config.ventas.bolsas_abiertas === true
 
@@ -51,11 +51,12 @@ export default function BolsaRitual() {
   if (!bolsa) return <Alerta>La Bolsa Ritual llega muy pronto.</Alerta>
 
   const totalExtras = extras.reduce((s, e) => s + (cantExtra[e.id] ?? 0) * e.precio, 0)
-  const descuento = desc?.ok && desc.pct ? Math.min(Math.round(bolsa.precio_base * desc.pct / 100), cantBolsa * bolsa.precio_base + totalExtras) : 0
+  const beneficio = !desc?.ok ? 0 : desc.tipo === 'canje' ? Math.min(Number(desc.monto ?? 0), bolsa.precio_base) : Math.round(bolsa.precio_base * Number(desc.pct ?? 0) / 100)
+  const descuento = Math.min(beneficio, cantBolsa * bolsa.precio_base + totalExtras)
   const total = cantBolsa * bolsa.precio_base + totalExtras - descuento
   async function aplicarCodigo() {
     if (!codigo.trim()) return
-    try { setDesc(await rpc<{ ok: boolean; pct?: number; mensaje: string }>('verificar_codigo_descuento', { p_codigo: codigo.trim() })) }
+    try { setDesc(await rpc<{ ok: boolean; tipo?: 'canje' | 'pct'; pct?: number; monto?: number; mensaje: string }>('verificar_codigo_descuento', { p_codigo: codigo.trim() })) }
     catch (e) { setDesc({ ok: false, mensaje: (e as Error).message }) }
   }
   const setExtra = (id: string, d: number) => setCantExtra((c) => ({ ...c, [id]: Math.max(0, Math.min(20, (c[id] ?? 0) + d)) }))
@@ -151,9 +152,10 @@ export default function BolsaRitual() {
                 </label>
               ))}
             </fieldset>
-            {pctConfig && (
+            {(
               <div className="space-y-2 rounded-2xl bg-amor/10 p-3">
-                <p className="text-sm font-bold">🎁 ¿Tenés entrada de la tarde? Tenés {pctConfig}% de descuento</p>
+                <p className="text-sm font-bold">🎁 ¿Tenés entrada del festival? Usá su beneficio</p>
+                <p className="text-xs">Si la compraste con código de comunidad, su valor es <strong>100% canjeable</strong> en la bolsa.{pctConfig ? <> Si no, tenés <strong>{pctConfig}% de descuento</strong>.</> : null}</p>
                 <div className="flex gap-2">
                   <Input placeholder="MIC-XXXX" value={codigo} autoCapitalize="characters"
                     onChange={(e) => { setCodigo(e.target.value.toUpperCase()); setDesc(null) }} aria-label="Código de tu entrada" />
@@ -168,7 +170,7 @@ export default function BolsaRitual() {
             <div className="space-y-1 border-t border-secundario pt-3 text-sm">
               <p className="flex justify-between"><span>{cantBolsa} × {bolsa.nombre}</span><span>{pesos(cantBolsa * bolsa.precio_base)}</span></p>
               {totalExtras > 0 && <p className="flex justify-between"><span>Extras</span><span>{pesos(totalExtras)}</span></p>}
-              {descuento > 0 && <p className="flex justify-between font-bold text-exito"><span>Descuento con entrada</span><span>− {pesos(descuento)}</span></p>}
+              {descuento > 0 && <p className="flex justify-between font-bold text-exito"><span>{desc?.tipo === 'canje' ? 'Canje de tu entrada' : 'Descuento con entrada'}</span><span>− {pesos(descuento)}</span></p>}
               <p className="flex items-baseline justify-between pt-1"><span className="text-base font-bold">Total</span><span className="font-display text-3xl font-bold">{pesos(total)}</span></p>
             </div>
             {error && <Alerta tipo="error">{error}</Alerta>}

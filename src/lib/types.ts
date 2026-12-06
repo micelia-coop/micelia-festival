@@ -68,6 +68,7 @@ export type EntradaPublica = {
   pedido: { codigo: string; estado: PedidoEstado; metodo_pago: string }
   canje: { puesto: string; at: string } | null
   descuento_bolsa_usado?: boolean
+  beneficio_bolsa?: { tipo: 'canje' | 'pct'; monto?: number; pct?: number } | null
 }
 
 export const COLS_MARCA_PUBLICA =

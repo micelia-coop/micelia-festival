@@ -53,7 +53,7 @@ const SECCIONES: { clave: string; titulo: string; campos: Campo[] }[] = [
     { k: 'titulo', label: 'Título de la página', hint: 'Vacío = Bolsa Ritual' },
     { k: 'bajada', label: 'Texto debajo del título', tipo: 'largo' },
     { k: 'direccion_petruca', label: 'Texto del punto de retiro en Petruca' },
-    { k: 'descuento_entrada_pct', label: '% de descuento en la bolsa con la entrada de la tarde', hint: 'Solo el número, ej: 15. Vacío = sin descuento' },
+    { k: 'descuento_entrada_pct', label: '% de descuento en la bolsa con entrada general o de la puerta', hint: 'Solo el número, ej: 10. Las entradas con código de comunidad tienen canje del 100%' },
   ] },
   { clave: 'canje', titulo: 'Franja de canje (día del festival)', campos: [
     { k: 'fecha', label: 'Fecha', tipo: 'fecha' }, { k: 'desde', label: 'Desde (HH:MM)' }, { k: 'hasta', label: 'Hasta (HH:MM)' },

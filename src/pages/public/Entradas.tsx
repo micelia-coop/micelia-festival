@@ -99,7 +99,7 @@ export default function Entradas() {
                   <ul className="mt-2 space-y-1 text-sm font-semibold">
                     {t.incluye_almuerzo && <li>🥟 Incluye vale de almuerzo de La Tregua</li>}
                     {t.incluye_festival && <li>🌿 Incluye el festival de la tarde</li>}
-                    {t.descuento_bolsa && pctDescuentoBolsa(config) && <li>🎁 {pctDescuentoBolsa(config)}% de descuento en la Bolsa Ritual (online o en el festival)</li>}
+                    {t.descuento_bolsa && <li>🎁 Beneficio en la Bolsa Celestial: con código de comunidad, tu entrada es <strong>100% canjeable</strong>{pctDescuentoBolsa(config) ? `; si no, ${pctDescuentoBolsa(config)}% de descuento` : ''}.</li>}
                   </ul>
                   {abiertas && !agotada && (
                     <div className="mt-4 flex items-center gap-3" role="group" aria-label={`Cantidad de ${t.nombre}`}>
