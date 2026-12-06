@@ -1,7 +1,6 @@
 import { useEffect, useState, type ChangeEvent } from 'react'
 import { Alerta, Button, Card, Field, Input, Textarea } from '../../components/ui'
 import { useConfig } from '../../lib/config'
-import { pesos } from '../../lib/format'
 import { COLORES, LINKS, recorrido, type Tarjeta } from '../../lib/recorrido'
 import { supabase, urlPublica } from '../../lib/supabase'
 
@@ -67,7 +66,7 @@ export default function PanelConfig() {
       <h1 className="text-3xl font-bold">Configuración</h1>
       {SECCIONES.map((s) => <SeccionCfg key={s.clave} {...s} valor={(config as unknown as Record<string, Record<string, unknown>>)[s.clave] ?? {}} onGuardado={recargar} />)}
       <TiposEntrada />
-      <Bolsas />
+      <Card><h2 className="text-xl font-bold">Bolsas</h2><p className="mt-1">La bolsa, lo que trae, los adicionales y las fotos ahora se editan en la pestaña <strong>Bolsa</strong> del panel.</p></Card>
       <RecorridoEditor valor={config.recorrido} onGuardado={recargar} />
       <FaqEditor faq={config.faq ?? []} onGuardado={recargar} />
     </div>
@@ -161,78 +160,6 @@ function TiposEntrada() {
           <Button onClick={() => guardar(t)}>Guardar</Button>
         </div>
       ))}
-    </Card>
-  )
-}
-
-type Bolsa = { id: string; nombre: string; slug: string; descripcion: string | null; precio_base: number; foto_path: string | null; activo: boolean; orden: number }
-type Prod = { id: string; nombre: string; marcas: { nombre: string } | null }
-
-function Bolsas() {
-  const [bolsas, setBolsas] = useState<Bolsa[]>([])
-  const [prods, setProds] = useState<Prod[]>([])
-  const [base, setBase] = useState<{ bolsa_id: string; producto_id: string }[]>([])
-  const [msg, setMsg] = useState('')
-  const cargar = () => Promise.all([
-    supabase.from('bolsas').select('*').order('orden'),
-    supabase.from('productos').select('id,nombre,marcas(nombre)').order('nombre'),
-    supabase.from('bolsa_items_base').select('bolsa_id,producto_id'),
-  ]).then(([b, p, bi]) => { setBolsas((b.data as Bolsa[]) ?? []); setProds((p.data as unknown as Prod[]) ?? []); setBase(bi.data ?? []) })
-  useEffect(() => { cargar() }, [])
-  const set = (id: string, k: keyof Bolsa, v: unknown) => setBolsas((bs) => bs.map((b) => (b.id === id ? { ...b, [k]: v } : b)))
-
-  async function guardar(b: Bolsa) {
-    const { id, ...c } = b
-    const { error } = await supabase.from('bolsas').update(c).eq('id', id)
-    setMsg(error ? 'Error: ' + error.message : 'Bolsa guardada ✓'); setTimeout(() => setMsg(''), 2500)
-  }
-  async function toggleBase(bolsa_id: string, producto_id: string, on: boolean) {
-    if (on) await supabase.from('bolsa_items_base').insert({ bolsa_id, producto_id, cantidad: 1 })
-    else await supabase.from('bolsa_items_base').delete().eq('bolsa_id', bolsa_id).eq('producto_id', producto_id)
-    cargar()
-  }
-  async function foto(b: Bolsa, e: ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0]; if (!f) return
-    const path = `bolsas/${b.slug}-${Date.now()}.${(f.name.split('.').pop() || 'jpg').toLowerCase()}`
-    const { error } = await supabase.storage.from('festival').upload(path, f, { contentType: f.type || undefined })
-    if (error) { setMsg('Error: ' + error.message); return }
-    await supabase.from('bolsas').update({ foto_path: path }).eq('id', b.id); cargar()
-  }
-  async function nueva() {
-    const nombre = prompt('Nombre de la nueva bolsa:'); if (!nombre) return
-    await supabase.from('bolsas').insert({ nombre, slug: `bolsa-${Date.now().toString(36)}`, precio_base: 0, activo: false, orden: bolsas.length + 1 }); cargar()
-  }
-
-  return (
-    <Card className="space-y-4">
-      <div className="flex items-center justify-between"><h2 className="text-xl font-bold">Bolsas</h2><Button variante="suave" onClick={nueva}>+ Otra bolsa</Button></div>
-      {msg && <Alerta tipo={msg.startsWith('Error') ? 'error' : 'exito'}>{msg}</Alerta>}
-      {bolsas.map((b) => (
-        <div key={b.id} className="space-y-2 rounded-2xl bg-fondo p-4">
-          <Input value={b.nombre} onChange={(e) => set(b.id, 'nombre', e.target.value)} className="font-bold" aria-label="Nombre" />
-          <Textarea rows={2} value={b.descripcion ?? ''} onChange={(e) => set(b.id, 'descripcion', e.target.value)} aria-label="Descripción" />
-          <div className="grid grid-cols-2 gap-2">
-            <Field label="Precio base" hint={pesos(b.precio_base)}><Input type="number" value={b.precio_base} onChange={(e) => set(b.id, 'precio_base', Number(e.target.value))} /></Field>
-            <label className="flex items-center gap-2 self-center font-bold"><input type="checkbox" className="size-5 accent-bosque" checked={b.activo} onChange={(e) => set(b.id, 'activo', e.target.checked)} /> Visible</label>
-          </div>
-          <div className="flex items-center gap-3">
-            {b.foto_path && <img src={urlPublica('festival', b.foto_path)} alt="" className="size-16 rounded-xl object-cover" />}
-            <label className="cursor-pointer rounded-2xl bg-secundario/60 px-3 py-2 text-sm font-bold">Foto<input type="file" accept="image/*" className="sr-only" onChange={(e) => foto(b, e)} /></label>
-            <Button onClick={() => guardar(b)}>Guardar</Button>
-          </div>
-          <details><summary className="cursor-pointer font-bold">Productos base ({base.filter((x) => x.bolsa_id === b.id).length})</summary>
-            <div className="mt-2 grid gap-1 sm:grid-cols-2">
-              {prods.map((p) => (
-                <label key={p.id} className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" className="size-5 accent-bosque" checked={base.some((x) => x.bolsa_id === b.id && x.producto_id === p.id)}
-                    onChange={(e) => toggleBase(b.id, p.id, e.target.checked)} /> {p.nombre} <span className="text-bosque/60">· {p.marcas?.nombre}</span>
-                </label>
-              ))}
-            </div>
-          </details>
-        </div>
-      ))}
-      <p className="text-sm text-bosque/70">Los productos y los extras se cargan en Marcas → cada marca → Productos (tildá "Extra de la Bolsa Ritual").</p>
     </Card>
   )
 }

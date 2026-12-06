@@ -14,6 +14,7 @@ const Equipo = lazy(() => import('./Equipo'))
 const MiCuenta = lazy(() => import('./MiCuenta'))
 const Puerta = lazy(() => import('./Puerta'))
 const Sorteo = lazy(() => import('./Sorteo'))
+const PanelBolsa = lazy(() => import('./PanelBolsa'))
 
 const SECCIONES: { to: string; label: string; rol: Rol | null; o?: Rol }[] = [
   { to: '', label: 'Inicio', rol: null },
@@ -21,6 +22,7 @@ const SECCIONES: { to: string; label: string; rol: Rol | null; o?: Rol }[] = [
   { to: 'puerta', label: 'Puerta', rol: 'puerta' },
   { to: 'sorteo', label: 'Sorteo', rol: 'admin' },
   { to: 'marcas', label: 'Marcas aliadas', rol: 'alianzas' },
+  { to: 'bolsa', label: 'Bolsa', rol: 'alianzas' },
   { to: 'desafio', label: 'Desafío', rol: 'desafio' },
   { to: 'avisos', label: 'Avisos', rol: 'admin' },
   { to: 'config', label: 'Configuración', rol: 'admin' },
@@ -82,6 +84,7 @@ function PanelInterno() {
             <Route path="cuenta" element={<MiCuenta />} />
             <Route path="puerta" element={ruta('puerta', <Puerta />)} />
             <Route path="sorteo" element={ruta('admin', <Sorteo />)} />
+            <Route path="bolsa" element={ruta('alianzas', <PanelBolsa />)} />
             <Route path="*" element={<Navigate to="/panel" replace />} />
           </Routes>
         </Suspense>

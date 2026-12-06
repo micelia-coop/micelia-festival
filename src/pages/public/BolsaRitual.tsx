@@ -9,7 +9,7 @@ import { rpc, supabase, urlPublica } from '../../lib/supabase'
 const BAJADA_BOLSA = 'Esta delicada bolsita brujil la hemos armado con mucho cuidado y amor. Pensada para que sea un sentido presente, que te autoregales o entregues a alguien más.'
 
 type Bolsa = { id: string; nombre: string; descripcion: string | null; precio_base: number; foto_path: string | null }
-type Base = { bolsa_id: string; cantidad: number; productos: { nombre: string; descripcion: string | null; marcas: { nombre: string } | null } | null }
+type Base = { bolsa_id: string; cantidad: number; productos: { nombre: string; descripcion: string | null; foto_path: string | null; marcas: { nombre: string } | null } | null }
 type Extra = { id: string; nombre: string; descripcion: string | null; precio: number; foto_path: string | null; marcas: { nombre: string } | null }
 
 export default function BolsaRitual() {
@@ -35,7 +35,7 @@ export default function BolsaRitual() {
   useEffect(() => {
     Promise.all([
       supabase.from('bolsas').select('id,nombre,descripcion,precio_base,foto_path').eq('activo', true).order('orden'),
-      supabase.from('bolsa_items_base').select('bolsa_id,cantidad,productos(nombre,descripcion,marcas(nombre))'),
+      supabase.from('bolsa_items_base').select('bolsa_id,cantidad,productos(nombre,descripcion,foto_path,marcas(nombre))'),
       supabase.from('productos').select('id,nombre,descripcion,precio,foto_path,marcas(nombre)')
         .eq('agregable_a_bolsa', true).eq('activo', true).not('precio', 'is', null).order('orden'),
     ]).then(([b, bi, ex]) => {
@@ -112,9 +112,14 @@ export default function BolsaRitual() {
             <p className="font-display text-3xl font-bold">{pesos(bolsa.precio_base)}</p>
             {bolsa.descripcion && <p className="mt-2 text-bosque/80">{bolsa.descripcion}</p>}
             <h3 className="mt-4 font-bold">Incluye</h3>
-            <ul className="mt-1 space-y-1">
+            <ul className="mt-2 space-y-2">
               {base.filter((b) => b.bolsa_id === bolsa.id).map((b, i) => (
-                <li key={i}>🌿 {b.cantidad > 1 ? `${b.cantidad} × ` : ''}{b.productos?.nombre}{b.productos?.marcas ? <span className="text-bosque/70"> · {b.productos.marcas.nombre}</span> : null}</li>
+                <li key={i} className="flex items-center gap-3">
+                  {b.productos?.foto_path
+                    ? <img src={urlPublica('productos', b.productos.foto_path)} alt="" className="size-14 shrink-0 rounded-xl object-cover" loading="lazy" />
+                    : <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-amor/10 text-2xl" aria-hidden="true">🌿</span>}
+                  <span>{b.cantidad > 1 ? `${b.cantidad} × ` : ''}{b.productos?.nombre}{b.productos?.marcas ? <span className="text-bosque/70"> · {b.productos.marcas.nombre}</span> : null}</span>
+                </li>
               ))}
             </ul>
             {abiertas && <div className="mt-4 flex items-center justify-between"><span className="font-bold">Cantidad de bolsas</span>
