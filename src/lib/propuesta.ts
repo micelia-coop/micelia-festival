@@ -1,5 +1,5 @@
 /** Textos de la página "Marcas aliadas" (propuesta). Se guardan en config 'propuesta'; esto es el valor por defecto. */
-export type NivelTxt = { nombre: string; para: string; aportas: string; recibis: string; nota: string }
+export type NivelTxt = { nombre: string; para: string; aportas: string; recibis: string; nota: string; monto?: string }
 export type PropuestaTxt = {
   kicker: string; titulo: string; subtitulo: string; intro: string
   manana_titulo: string; manana_texto: string; tarde_titulo: string; tarde_texto: string
@@ -20,9 +20,9 @@ export const PROPUESTA_DEFAULT: PropuestaTxt = {
   invitacion: 'Nos encantaría que tu proyecto sea parte. Estos son los niveles para sumarte:',
   niveles_titulo: 'Niveles para ser parte',
   niveles: [
-    { nombre: 'Semilla', para: 'Solo para sponsors', aportas: 'Un premio o regalo para el sorteo\nVenta de 3 entradas', recibis: 'Publicidad en redes de Micelia y de nuestras 5 marcas', nota: '' },
-    { nombre: 'Raíz', para: 'Para sponsors y para quien quiera brindar una actividad', aportas: '$ 10.000\n1 posteo en redes en colaboración con Micelia\nOpcional: un regalo para el sorteo', recibis: 'Mención en redes\nMención en el banner general\nDifusión en el Telegram de Micelia\n1 actividad o taller (1 hora máximo)', nota: '' },
-    { nombre: 'Copa', para: 'Con stand en el festival', aportas: '$ 15.000\n1 posteo en redes en colaboración con Micelia\nOpcional: un regalo para el sorteo', recibis: 'Stand en el festival\nMención en redes\nMención en el banner general\nDifusión en el Telegram de Micelia', nota: 'Se solicita presencia en el stand de 12 a 20 hs.' },
+    { nombre: 'Semilla', monto: '', para: 'Solo para sponsors', aportas: 'Un premio o regalo para el sorteo\nVenta de 3 entradas', recibis: 'Publicidad en redes de Micelia y de nuestras 5 marcas', nota: '' },
+    { nombre: 'Raíz', monto: '10000', para: 'Para sponsors y para quien quiera brindar una actividad', aportas: '$ 10.000\n1 posteo en redes en colaboración con Micelia\nOpcional: un regalo para el sorteo', recibis: 'Mención en redes\nMención en el banner general\nDifusión en el Telegram de Micelia\n1 actividad o taller (1 hora máximo)', nota: '' },
+    { nombre: 'Copa', monto: '15000', para: 'Con stand en el festival', aportas: '$ 15.000\n1 posteo en redes en colaboración con Micelia\nOpcional: un regalo para el sorteo', recibis: 'Stand en el festival\nMención en redes\nMención en el banner general\nDifusión en el Telegram de Micelia', nota: 'Se solicita presencia en el stand de 12 a 20 hs.' },
   ],
   stand_titulo: '🌳 Si tenés stand (nivel Copa), traé:',
   stand_traer: 'Gazebo\nMesa o perchero (lo que necesites para exhibir)\nMantel\nSilla o banquito\nLuminaria (opcional)\nDecoración (opcional)\nMercadería con precio\nCartelería con alias y medios de pago\nLogo de la marca visible en el stand',
@@ -43,14 +43,21 @@ export const PROPUESTA_DEFAULT: PropuestaTxt = {
 /** Mezcla lo guardado con los valores por defecto (para que nunca falte un texto). */
 export function propuestaCompleta(v: unknown): PropuestaTxt {
   const g = (v && typeof v === 'object' ? v : {}) as Partial<PropuestaTxt>
-  const niveles = PROPUESTA_DEFAULT.niveles.map((n, i) => ({ ...n, ...(g.niveles?.[i] ?? {}) }))
+  const niveles = PROPUESTA_DEFAULT.niveles.map((n, i) => {
+    const guardado: Partial<NivelTxt> = g.niveles?.[i] ?? {}
+    // Niveles guardados antes de existir el campo "monto": usar el valor por defecto de ese nivel.
+    return { ...n, ...guardado, monto: guardado.monto !== undefined ? guardado.monto : n.monto }
+  })
   return { ...PROPUESTA_DEFAULT, ...g, niveles }
 }
 
 export const lineas = (t: string) => t.split('\n').map((x) => x.trim()).filter(Boolean)
 
-/** Primer monto en pesos de los aportes de un nivel (ej. "$ 15.000"), o null si el nivel no tiene pago. */
-export function montoNivel(aportas: string): string | null {
-  const m = aportas.match(/\$\s?[\d.]+/)
-  return m ? m[0].replace(/^\$\s?/, '$ ') : null
+/**
+ * Monto a pagar de un nivel (ej. "$ 15.000"), o null si ese nivel no paga.
+ * Sale del campo "Monto a pagar" del nivel; NO se deduce del texto de "Aportás".
+ */
+export function montoNivel(n: NivelTxt): string | null {
+  const num = Number(String(n.monto ?? '').replace(/\D/g, ''))
+  return num > 0 ? '$ ' + num.toLocaleString('es-AR') : null
 }

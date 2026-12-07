@@ -425,6 +425,7 @@ function EditorPropuesta() {
             <div key={i} className="space-y-2 rounded-2xl bg-white p-3">
               <p className="font-bold">{['🌱', '🌿', '🌳'][i]} Nivel {i + 1}</p>
               <Field label="Nombre"><Input value={n.nombre} onChange={(e) => setNivel(i, 'nombre', e.target.value)} /></Field>
+              <Field label="Monto a pagar ($)" hint="Solo el número, ej: 15000. Vacío = este nivel no paga (no se piden datos de pago)"><Input inputMode="numeric" value={n.monto ?? ''} onChange={(e) => setNivel(i, 'monto', e.target.value.replace(/\D/g, ''))} /></Field>
               <Field label="Para quién es"><Input value={n.para} onChange={(e) => setNivel(i, 'para', e.target.value)} /></Field>
               <Field label="Aportás" hint="Un ítem por renglón"><Textarea rows={3} value={n.aportas} onChange={(e) => setNivel(i, 'aportas', e.target.value)} /></Field>
               <Field label="Recibís de Micelia" hint="Un ítem por renglón"><Textarea rows={4} value={n.recibis} onChange={(e) => setNivel(i, 'recibis', e.target.value)} /></Field>
@@ -553,7 +554,7 @@ function ConfirmarLugar({ m, onCambio }: { m: Marca; onCambio: (c: Partial<Marca
   const [email, setEmail] = useState(emailConocido)
   const [estado, setEstado] = useState<'' | 'enviando' | string>('')
   const n = p.niveles.find((x) => x.nombre === nivel)
-  const monto = n ? montoNivel(n.aportas) : null
+  const monto = n ? montoNivel(n) : null
 
   async function enviar() {
     if (!n) return

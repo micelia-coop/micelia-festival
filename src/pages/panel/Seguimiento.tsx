@@ -48,7 +48,7 @@ export default function Seguimiento({ marcas, onAbrir, onCambio }: { marcas: Mar
     const niveles = propuestaCompleta(config.propuesta).niveles
     const aporte = niveles.map((n) => {
       const elegidas = marcas.filter((m) => (nivelElegido(m) ?? '').toLowerCase() === n.nombre.toLowerCase()).length
-      const monto = Number((montoNivel(n.aportas) ?? '0').replace(/\D/g, '')) || 0
+      const monto = Number((montoNivel(n) ?? '0').replace(/\D/g, '')) || 0
       return { nombre: n.nombre, sugeridas: marcas.filter((m) => (m.nivel_sugerido ?? '').toLowerCase().includes(n.nombre.toLowerCase())).length, elegidas, monto, total: elegidas * monto }
     })
     const responsables = Array.from(new Set([...RESPONSABLES, ...marcas.map((m) => m.responsable).filter(Boolean) as string[]]))

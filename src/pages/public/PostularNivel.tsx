@@ -23,7 +23,7 @@ export default function PostularNivel() {
   if (i < 0) return <Alerta tipo="error">Este formulario no existe. Revisá el link o mirá la <Link to="/marcas-aliadas" className="underline">propuesta</Link>.</Alerta>
   const n = p.niveles[i]
   const compromisos = lineas(n.aportas).filter((x) => !/^opcional/i.test(x))
-  const monto = montoNivel(n.aportas)
+  const monto = montoNivel(n)
   const copiarAlias = async () => { setCopiado(await copiarTexto(p.pago_alias) ? 'si' : 'no'); setTimeout(() => setCopiado(''), 3000) }
   const Pago = () => monto ? (
     <Card className="space-y-3" acento="var(--color-exito)">
