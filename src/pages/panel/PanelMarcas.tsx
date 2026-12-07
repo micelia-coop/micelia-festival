@@ -5,7 +5,7 @@ import { rpc, supabase, urlPublica } from '../../lib/supabase'
 import { linkWa, origen } from '../../lib/whatsapp'
 import { copiarTexto } from '../../lib/copiar'
 import { useConfig } from '../../lib/config'
-import { propuestaCompleta, type NivelTxt, type PropuestaTxt } from '../../lib/propuesta'
+import { lineas, montoNivel, propuestaCompleta, type NivelTxt, type PropuestaTxt } from '../../lib/propuesta'
 import type { Marca, Producto } from '../../lib/types'
 import Seguimiento, { COMOS, ESTADOS_SEG, ROLES } from './Seguimiento'
 
@@ -170,6 +170,7 @@ function EditorMarca({ marca, onVolver }: { marca: Marca; onVolver: () => void }
           <label className="cursor-pointer rounded-2xl bg-secundario/60 px-4 py-3 font-bold">Subir logo<input type="file" accept="image/*" className="sr-only" onChange={logo} /></label>
         </div>
       </Card>
+      <ConfirmarLugar m={m} onCambio={(c) => setM((x) => ({ ...x, ...c }))} />
       <RegistroPrivado m={m} onCambio={(c) => setM((x) => ({ ...x, ...c }))} />
       <CodigosMarca marcaId={m.id} nombre={m.nombre} />
       {msg && <Alerta tipo={msg.tipo}>{msg.t}</Alerta>}
@@ -538,6 +539,45 @@ function CodigosMarca({ marcaId, nombre }: { marcaId: string; nombre: string }) 
         <Button onClick={crear}>Crear código</Button>
       </div>
       {msg && <p className="text-sm font-bold">{msg}</p>}
+    </Card>
+  )
+}
+
+function ConfirmarLugar({ m, onCambio }: { m: Marca; onCambio: (c: Partial<Marca>) => void }) {
+  const { config } = useConfig()
+  const p = propuestaCompleta(config.propuesta)
+  const sugerido = p.niveles.find((n) => (m.nivel_sugerido ?? '').toLowerCase().includes(n.nombre.toLowerCase()))?.nombre ?? p.niveles[2]?.nombre ?? ''
+  const emailConocido = m.registro_extra?.contacto_email
+    || [m.contacto_via, m.contacto_interno].map((x) => x?.match(/[^\s@·]+@[^\s@·]+\.[^\s@·]+/)?.[0]).find(Boolean) || ''
+  const [nivel, setNivel] = useState(sugerido)
+  const [email, setEmail] = useState(emailConocido)
+  const [estado, setEstado] = useState<'' | 'enviando' | string>('')
+  const n = p.niveles.find((x) => x.nombre === nivel)
+  const monto = n ? montoNivel(n.aportas) : null
+
+  async function enviar() {
+    if (!n) return
+    setEstado('enviando')
+    const datos = { nivel: n.nombre, aportas: lineas(n.aportas), recibis: lineas(n.recibis), nota: n.nota || null,
+      monto, alias: p.pago_alias, plazo: p.pago_plazo }
+    const { error } = await supabase.rpc('confirmar_marca', { p_marca: m.id, p_email: email.trim(), p_datos: datos })
+    if (error) { setEstado('Error: ' + error.message); return }
+    onCambio({ seguimiento_estado: 'Confirmada', estado: 'confirmada', participa_festival: true, nivel_sugerido: m.nivel_sugerido || n.nombre })
+    setEstado(`Listo ✓ Le enviamos el mail a ${email.trim()} y quedó como Confirmada.`)
+  }
+
+  return (
+    <Card className="space-y-3" acento="var(--color-exito)">
+      <h2 className="text-xl font-bold">✅ Confirmar lugar y enviar mail</h2>
+      <p className="text-sm text-bosque/80">Para las marcas que cargás vos: le llega un mail con su nivel, su aporte, lo que recibe y cómo pagar (alias {p.pago_alias}, {p.pago_plazo}). La marca queda como <strong>Confirmada</strong>.</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Nivel"><Select value={nivel} onChange={(e) => setNivel(e.target.value)}>{p.niveles.map((x) => <option key={x.nombre}>{x.nombre}</option>)}</Select></Field>
+        <Field label="Email de la marca"><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="marca@mail.com" /></Field>
+      </div>
+      {n && <p className="text-sm"><strong>Aporte:</strong> {lineas(n.aportas).join(' · ')}{monto ? <> · <strong>a pagar {monto}</strong></> : ' · sin pago'}</p>}
+      <Button disabled={estado === 'enviando' || !email.trim()} onClick={enviar}>{estado === 'enviando' ? 'Enviando…' : '📩 Confirmar lugar y enviar mail'}</Button>
+      {estado && estado !== 'enviando' && <p className={`text-sm font-bold ${estado.startsWith('Error') ? 'text-error' : 'text-exito'}`}>{estado}</p>}
+      <p className="text-xs text-bosque/70">Cuando llegue el comprobante (le responden a ese mail), tildá <strong>Pago recibido</strong> acá o en Seguimiento.</p>
     </Card>
   )
 }

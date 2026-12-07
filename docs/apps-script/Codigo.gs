@@ -92,6 +92,27 @@ const TEXTOS = {
       'Necesita para el puesto': d.necesidades, Productos: d.productos }) + boton(SITIO + '/panel/marcas', 'Ver en el panel'),
   }),
 
+  // Lo manda Alianzas desde el panel (ficha de la marca → "Confirmar lugar y enviar mail")
+  marca_confirmada: (d) => ({
+    asunto: `¡${d.nombre} ya tiene su lugar en el Festival de Solsticio! 🌿`,
+    cuerpo: `
+      <p>¡Hola${d.contacto_nombre ? ' ' + nombre(d.contacto_nombre) : ''}!</p>
+      <p>Te confirmamos el lugar de <b>${esc(d.nombre)}</b> en el <b>Festival de Solsticio</b>,
+      el <b>sábado 19 de diciembre</b>, como <b>nivel ${esc(d.nivel)}</b>. ¡Gracias por ser parte!</p>
+      ${(d.aportas || []).length ? `<p><b>Tu aporte:</b></p><ul>${d.aportas.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${(d.recibis || []).length ? `<p><b>Recibís de Micelia:</b></p><ul>${d.recibis.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${d.nota ? `<p>⏰ ${esc(d.nota)}</p>` : ''}
+      ${d.monto ? `
+        <p><b>Para confirmar tu lugar</b>, transferí <b>${esc(d.monto)}</b> al alias <b>${esc(d.alias)}</b>
+        (Mercado Pago de Micelia) dentro de las <b>${esc(d.plazo || '24 hs')}</b>.</p>
+        <p>En el concepto poné el nombre de tu marca y mandanos el comprobante <b>respondiendo este mail</b>.</p>` : ''}
+      <p>Toda la info del festival y de los niveles:</p>
+      ${boton(SITIO + '/marcas-aliadas', 'Ver la propuesta')}
+      <p>Nos vemos en el bosque,<br>${FIRMA}</p>`,
+    aviso: `Lugar confirmado: ${d.nombre} (${d.nivel})`,
+    avisoCuerpo: lista({ Marca: d.nombre, Nivel: d.nivel, Email: d.email, 'Monto a pagar': d.monto }),
+  }),
+
   pedido_nuevo: (d) => {
     const esEntrada = d.tipo === 'entrada';
     const que = esEntrada ? 'tu reserva de entradas' : 'tu pedido de la Bolsa Ritual';
