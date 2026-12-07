@@ -179,7 +179,7 @@ export default function BolsaRitual() {
               <p className="flex items-baseline justify-between pt-1"><span className="text-base font-bold">Total</span><span className="font-display text-3xl font-bold">{pesos(total)}</span></p>
             </div>
             {error && <Alerta tipo="error">{error}</Alerta>}
-            <Button grande disabled={enviando} className="!bg-amor !text-white">{enviando ? 'Enviando…' : 'Confirmar pedido'}</Button>
+            <Button grande disabled={enviando} className="!bg-amor !text-white">{enviando ? 'Enviando…' : metodo === 'mercadopago' ? `Comprar y pagar ${pesos(total)} con Mercado Pago` : 'Comprar y pagar por transferencia'}</Button>
           </Card>
         )}
       </form>
