@@ -273,16 +273,34 @@ function enviarDesafioDiario() {
   if (enviados.length) llamarSupabase('desafio_marcar_enviados', { p_secreto: secreto, p_dia: datos.dia.dia, p_ids: enviados });
   const faltan = datos.pendientes.length - enviados.length;
   console.log(`Día ${datos.dia.dia}: enviados ${enviados.length}, sin enviar ${faltan}`);
-  if (faltan > 0) enviar(casillaAvisos(), `[Desafío] ⚠️ Mail del día: faltaron ${faltan} por el límite diario de Gmail`,
+  const hoyClave = 'ALERTA_CUPO_' + Utilities.formatDate(new Date(), 'America/Argentina/Mendoza', 'yyyyMMdd');
+  const yaAvisado = PropertiesService.getScriptProperties().getProperty(hoyClave);
+  if (faltan > 0 && !yaAvisado) PropertiesService.getScriptProperties().setProperty(hoyClave, 'si');
+  if (faltan > 0 && !yaAvisado) enviar(casillaAvisos(), `[Desafío] ⚠️ Mail del día: faltaron ${faltan} por el límite diario de Gmail`,
     '<p>Hoy no alcanzó el cupo de Gmail para mandar el mail del desafío a todas. Hay que ver otra forma de envío.</p>', 'Desafío', true);
 }
 
-/** Ejecutar UNA sola vez: programa el envío diario a las 6 am (hora de Mendoza). */
+/**
+ * Ejecutar UNA sola vez: programa
+ *  - el envío diario a las 6 am (hora de Mendoza), y
+ *  - una revisión cada hora (7 a 22 hs) por si el video del día se publicó más tarde
+ *    o se inscribió alguien nuevo: les manda solo a las que todavía no lo recibieron.
+ */
 function instalarEnvioDiario() {
-  ScriptApp.getProjectTriggers().filter((t) => t.getHandlerFunction() === 'enviarDesafioDiario').forEach((t) => ScriptApp.deleteTrigger(t));
+  ScriptApp.getProjectTriggers()
+    .filter((t) => ['enviarDesafioDiario', 'revisarDesafioCadaHora'].includes(t.getHandlerFunction()))
+    .forEach((t) => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('enviarDesafioDiario').timeBased().everyDays(1).atHour(6).nearMinute(0)
     .inTimezone('America/Argentina/Mendoza').create();
-  console.log('Listo: el mail del desafío sale todos los días entre las 6 y las 7 am.');
+  ScriptApp.newTrigger('revisarDesafioCadaHora').timeBased().everyHours(1).create();
+  console.log('Listo: el mail del desafío sale a las 6 am, y cada hora (7 a 22 hs) se revisa si falta mandarlo.');
+}
+
+/** Lo ejecuta el activador cada hora: solo actúa entre las 7 y las 22 (hora de Mendoza). */
+function revisarDesafioCadaHora() {
+  const hora = Number(Utilities.formatDate(new Date(), 'America/Argentina/Mendoza', 'H'));
+  if (hora < 7 || hora > 22) return;
+  enviarDesafioDiario();
 }
 
 /** Para ver cómo queda: manda el mail del día de hoy SOLO a la casilla de avisos (no a las inscriptas). */
