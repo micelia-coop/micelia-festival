@@ -567,7 +567,7 @@ function ConfirmarLugar({ m, onCambio }: { m: Marca; onCambio: (c: Partial<Marca
     const datos = { nivel: n.nombre, aportas: lineas(n.aportas), recibis: lineas(n.recibis), nota: n.nota || null,
       monto, alias: p.pago_alias, plazo: p.pago_plazo, acuerdo: lineas(p.acuerdo ?? ''),
       ...(conStand ? { stand_titulo: p.stand_titulo, stand_traer: lineas(p.stand_traer), brinda_titulo: p.brinda_titulo, brinda: lineas(p.brinda) } : {}),
-      lluvia: p.lluvia || null }
+      lluvia: p.lluvia || null, tiene_logo: !!m.logo_path }
     const { error } = await supabase.rpc('confirmar_marca', { p_marca: m.id, p_email: email.trim(), p_datos: datos })
     if (error) { setEstado('Error: ' + error.message); return }
     onCambio({ seguimiento_estado: 'Confirmada', estado: 'confirmada', participa_festival: true, nivel_sugerido: m.nivel_sugerido || n.nombre,

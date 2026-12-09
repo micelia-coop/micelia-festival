@@ -108,6 +108,8 @@ const TEXTOS = {
       ${(d.acuerdo || []).length ? `<div style="background:#f4f1fa;border-radius:12px;padding:12px 16px;margin:16px 0">
         <p style="margin-top:0"><b>📜 Acuerdo</b></p><ul>${d.acuerdo.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
       ${confirmarPresencia(d)}
+      ${d.tiene_logo ? '' : `<p>🎨 Si todavía no pudiste cargar el logo de tu marca en la web de Micelia,
+        <b>adjuntalo en la respuesta a este mail</b> así armamos las piezas de difusión.</p>`}
       <p>Toda la info del festival y de los niveles:</p>
       ${boton(SITIO + '/marcas-aliadas', 'Ver la propuesta')}
       <p>Nos vemos en el bosque,<br>${FIRMA}</p>`,
