@@ -556,6 +556,7 @@ function ConfirmarLugar({ m, onCambio }: { m: Marca; onCambio: (c: Partial<Marca
     || [m.contacto_via, m.contacto_interno].map((x) => x?.match(/[^\s@·]+@[^\s@·]+\.[^\s@·]+/)?.[0]).find(Boolean) || ''
   const [nivel, setNivel] = useState(sugerido)
   const [email, setEmail] = useState(emailConocido)
+  const [personal, setPersonal] = useState('')
   const [estado, setEstado] = useState<'' | 'enviando' | string>('')
   const n = p.niveles.find((x) => x.nombre === nivel)
   const monto = n ? montoNivel(n) : null
@@ -567,7 +568,7 @@ function ConfirmarLugar({ m, onCambio }: { m: Marca; onCambio: (c: Partial<Marca
     const datos = { nivel: n.nombre, aportas: lineas(n.aportas), recibis: lineas(n.recibis), nota: n.nota || null,
       monto, alias: p.pago_alias, plazo: p.pago_plazo, acuerdo: lineas(p.acuerdo ?? ''),
       ...(conStand ? { stand_titulo: p.stand_titulo, stand_traer: lineas(p.stand_traer), brinda_titulo: p.brinda_titulo, brinda: lineas(p.brinda) } : {}),
-      lluvia: p.lluvia || null, tiene_logo: !!m.logo_path }
+      lluvia: p.lluvia || null, tiene_logo: !!m.logo_path, personal: personal.trim() || null }
     const { error } = await supabase.rpc('confirmar_marca', { p_marca: m.id, p_email: email.trim(), p_datos: datos })
     if (error) { setEstado('Error: ' + error.message); return }
     onCambio({ seguimiento_estado: 'Confirmada', estado: 'confirmada', participa_festival: true, nivel_sugerido: m.nivel_sugerido || n.nombre,
@@ -586,6 +587,8 @@ function ConfirmarLugar({ m, onCambio }: { m: Marca; onCambio: (c: Partial<Marca
         <Field label="Nivel"><Select value={nivel} onChange={(e) => setNivel(e.target.value)}>{p.niveles.map((x) => <option key={x.nombre}>{x.nombre}</option>)}</Select></Field>
         <Field label="Email de la marca"><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="marca@mail.com" /></Field>
       </div>
+      <Field label="Mensaje personal para esta marca (opcional)" hint="Aparece al principio del mail, después del saludo. Ej: un agradecimiento, un acuerdo puntual, el horario de su actividad…">
+        <Textarea rows={3} value={personal} onChange={(e) => setPersonal(e.target.value)} placeholder="Vacío = el mail va con el texto de siempre" /></Field>
       {n && <p className="text-sm"><strong>Aporte:</strong> {lineas(n.aportas).join(' · ')}{monto ? <> · <strong>a pagar {monto}</strong></> : ' · sin pago'}</p>}
       <Button disabled={estado === 'enviando' || !email.trim()} onClick={enviar}>{estado === 'enviando' ? 'Enviando…' : '📩 Confirmar lugar y enviar mail'}</Button>
       {estado && estado !== 'enviando' && <p className={`text-sm font-bold ${estado.startsWith('Error') ? 'text-error' : 'text-exito'}`}>{estado}</p>}

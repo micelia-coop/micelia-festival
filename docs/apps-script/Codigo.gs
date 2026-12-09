@@ -99,6 +99,7 @@ const TEXTOS = {
       <p>¡Hola${d.contacto_nombre ? ' ' + nombre(d.contacto_nombre) : ''}!</p>
       <p>Te confirmamos el lugar de <b>${esc(d.nombre)}</b> en el <b>Festival de Solsticio</b>,
       el <b>sábado 19 de diciembre</b>, como <b>nivel ${esc(d.nivel)}</b>. ¡Gracias por ser parte!</p>
+      ${d.personal ? `<p>${esc(d.personal).replace(/\n/g, '<br>')}</p>` : ''}
       ${ul('Tu aporte', d.aportas)}
       ${ul('Recibís de Micelia', d.recibis)}
       ${d.nota ? `<p>⏰ ${esc(d.nota)}</p>` : ''}
