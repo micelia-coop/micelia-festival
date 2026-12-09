@@ -241,17 +241,15 @@ function doPost(e) {
     // 2) Los avisos internos tienen MENOS prioridad que el mail diario del desafío:
     //    solo salen si sobra cupo de Gmail (todo se ve igual en el panel).
     //    Las nuevas inscriptas al desafío ya no generan aviso (se ven en Panel → Desafío).
-    if (t.aviso && !d.reenvio && pedido.evento !== 'desafio_inscripcion' && hayLugarParaAvisos()) {
-      enviar(casillaAvisos(), '[' + etiqueta + '] ' + t.aviso, t.avisoCuerpo || '', etiqueta, true);   // en un reenvío no avisamos de nuevo
-      contarEnvio();
+    //    Si no hay lugar, el aviso NO se pierde: queda guardado y llega después en un solo mail resumen.
+    if (t.aviso && !d.reenvio && pedido.evento !== 'desafio_inscripcion') {   // en un reenvío no avisamos de nuevo
+      avisar(casillaAvisos(), '[' + etiqueta + '] ' + t.aviso, t.avisoCuerpo || '', etiqueta, true);
     }
     // Si el pedido lo cobra otra cuenta (ej. la Mañana → Respira y Transfórmate), le avisamos también a esa persona.
     const avisoExtra = d.pago && d.pago.aviso_email;
-    if (t.aviso && avisoExtra && avisoExtra !== casillaAvisos() && /^pedido_(nuevo|comprobante_enviado)$/.test(pedido.evento)
-        && hayLugarParaAvisos()) {
-      enviar(avisoExtra, '[Festival · Mañana] ' + t.aviso,
+    if (t.aviso && avisoExtra && avisoExtra !== casillaAvisos() && /^pedido_(nuevo|comprobante_enviado)$/.test(pedido.evento)) {
+      avisar(avisoExtra, '[Festival · Mañana] ' + t.aviso,
         (t.avisoCuerpo || '') + boton(SITIO + '/panel/pagos', 'Ver y validar en el panel'), etiqueta, false);
-      contarEnvio();
     }
     return respuesta('ok');
   } catch (err) {
@@ -284,6 +282,49 @@ function hayLugarParaAvisos() {
   return usados < libres && MailApp.getRemainingDailyQuota() > 5;
 }
 
+/** Manda un aviso interno si hay cupo; si no, lo guarda para el resumen. */
+function avisar(para, asunto, cuerpo, etiqueta, conEtiqueta) {
+  if (hayLugarParaAvisos()) {
+    enviar(para, asunto, cuerpo, etiqueta, conEtiqueta);
+    contarEnvio();
+    return;
+  }
+  const clave = 'COLA_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+  const hora = Utilities.formatDate(new Date(), 'America/Argentina/Mendoza', 'dd/MM HH:mm');
+  PropertiesService.getScriptProperties().setProperty(clave, JSON.stringify({
+    para, asunto, hora, etiqueta, conEtiqueta, cuerpo: String(cuerpo).slice(0, 7000),
+  }));
+}
+
+/**
+ * Manda los avisos guardados: UN solo mail por destinatario con todos juntos
+ * (así gasta 1 lugar del cupo aunque sean muchos). Se llama cuando el desafío del día ya salió completo.
+ */
+function enviarAvisosPendientes() {
+  const props = PropertiesService.getScriptProperties();
+  const todas = props.getProperties();
+  const claves = Object.keys(todas).filter((k) => k.indexOf('COLA_') === 0).sort();
+  if (!claves.length) return;
+  const porPara = {};
+  claves.forEach((k) => {
+    try { const a = JSON.parse(todas[k]); a.clave = k; (porPara[a.para] = porPara[a.para] || []).push(a); }
+    catch (err) { props.deleteProperty(k); }
+  });
+  Object.keys(porPara).forEach((para) => {
+    if (MailApp.getRemainingDailyQuota() <= 3) return;   // siempre dejamos un mínimo de margen
+    const lista = porPara[para];
+    const html = '<p>Estos avisos quedaron guardados porque el cupo de Gmail estaba reservado para el mail del desafío:</p>'
+      + lista.map((a) => `<hr><p><b>${esc(a.asunto)}</b><br><small>${esc(a.hora)}</small></p>${a.cuerpo}`).join('');
+    const etiqueta = lista.some((a) => a.etiqueta === 'Festival') ? 'Festival' : 'Desafío';
+    try {
+      enviar(para, `[Resumen] ${lista.length} aviso${lista.length === 1 ? '' : 's'} pendiente${lista.length === 1 ? '' : 's'}`,
+        html, etiqueta, lista.some((a) => a.conEtiqueta));
+      contarEnvio();
+      lista.forEach((a) => props.deleteProperty(a.clave));
+    } catch (err) { console.error('No se pudo mandar el resumen a ' + para, err); }
+  });
+}
+
 function doGet() { return respuesta('Mails del Festival de Solsticio: funcionando 🌿'); }
 
 // ======================= MAIL DIARIO DEL DESAFÍO =======================
@@ -294,7 +335,7 @@ function enviarDesafioDiario() {
   const datos = llamarSupabase('desafio_pendientes_hoy', { p_secreto: secreto, p_limite: 90 });
   avisarSiHayMuchas(datos.total_inscriptas);
   if (datos.total_inscriptas) PropertiesService.getScriptProperties().setProperty('INSCRIPTAS', String(datos.total_inscriptas));
-  if (!datos.dia) { console.log('Hoy no hay día publicado con video.'); return; }
+  if (!datos.dia) { console.log('Hoy no hay día publicado con video.'); enviarAvisosPendientes(); return; }
   const cupo = Math.max(MailApp.getRemainingDailyQuota() - 3, 0);   // el desafío tiene prioridad: casi todo el cupo es para él
   const enviados = [];
   for (const p of datos.pendientes.slice(0, cupo)) {
@@ -307,6 +348,7 @@ function enviarDesafioDiario() {
   if (enviados.length) llamarSupabase('desafio_marcar_enviados', { p_secreto: secreto, p_dia: datos.dia.dia, p_ids: enviados });
   const faltan = datos.pendientes.length - enviados.length;
   console.log(`Día ${datos.dia.dia}: enviados ${enviados.length}, sin enviar ${faltan}`);
+  if (faltan === 0) enviarAvisosPendientes();   // con el desafío del día completo, mandamos los avisos guardados
   const hoyClave = 'ALERTA_CUPO_' + Utilities.formatDate(new Date(), 'America/Argentina/Mendoza', 'yyyyMMdd');
   const yaAvisado = PropertiesService.getScriptProperties().getProperty(hoyClave);
   if (faltan > 0 && !yaAvisado) PropertiesService.getScriptProperties().setProperty(hoyClave, 'si');
