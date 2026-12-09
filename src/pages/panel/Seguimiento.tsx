@@ -115,7 +115,7 @@ export default function Seguimiento({ marcas, onAbrir, onCambio }: { marcas: Mar
       <div className="overflow-x-auto rounded-2xl ring-1 ring-secundario/60">
         <table className="w-full min-w-[1100px] bg-superficie text-left text-sm">
           <thead className="bg-fondo text-xs uppercase">
-            <tr>{['Marca o persona', 'Rol', 'Nivel sug.', 'Quién contacta', 'Cómo', 'Estado', 'Próximo paso', 'Seguimiento', 'Web', 'Logo', 'Info', 'Pago'].map((h) => <th key={h} className="px-2 py-2">{h}</th>)}</tr>
+            <tr>{['Marca o persona', 'Rol', 'Nivel sug.', 'Quién contacta', 'Cómo', 'Estado', 'Próximo paso', 'Seguimiento', 'Web', 'Logo', 'Info', 'Pagó / OK'].map((h) => <th key={h} className="px-2 py-2">{h}</th>)}</tr>
           </thead>
           <tbody>
             {lista.map((m) => (

@@ -99,18 +99,33 @@ const TEXTOS = {
       <p>¡Hola${d.contacto_nombre ? ' ' + nombre(d.contacto_nombre) : ''}!</p>
       <p>Te confirmamos el lugar de <b>${esc(d.nombre)}</b> en el <b>Festival de Solsticio</b>,
       el <b>sábado 19 de diciembre</b>, como <b>nivel ${esc(d.nivel)}</b>. ¡Gracias por ser parte!</p>
-      ${(d.aportas || []).length ? `<p><b>Tu aporte:</b></p><ul>${d.aportas.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-      ${(d.recibis || []).length ? `<p><b>Recibís de Micelia:</b></p><ul>${d.recibis.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${ul('Tu aporte', d.aportas)}
+      ${ul('Recibís de Micelia', d.recibis)}
       ${d.nota ? `<p>⏰ ${esc(d.nota)}</p>` : ''}
-      ${d.monto ? `
-        <p><b>Para confirmar tu lugar</b>, transferí <b>${esc(d.monto)}</b> al alias <b>${esc(d.alias)}</b>
-        (Mercado Pago de Micelia) dentro de las <b>${esc(d.plazo || '24 hs')}</b>.</p>
-        <p>En el concepto poné el nombre de tu marca y mandanos el comprobante <b>respondiendo este mail</b>.</p>` : ''}
+      ${ul(d.stand_titulo, d.stand_traer)}
+      ${ul(d.brinda_titulo, d.brinda)}
+      ${d.lluvia ? `<p>${esc(d.lluvia)}</p>` : ''}
+      ${(d.acuerdo || []).length ? `<div style="background:#f4f1fa;border-radius:12px;padding:12px 16px;margin:16px 0">
+        <p style="margin-top:0"><b>📜 Acuerdo</b></p><ul>${d.acuerdo.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      ${confirmarPresencia(d)}
       <p>Toda la info del festival y de los niveles:</p>
       ${boton(SITIO + '/marcas-aliadas', 'Ver la propuesta')}
       <p>Nos vemos en el bosque,<br>${FIRMA}</p>`,
     aviso: `Lugar confirmado: ${d.nombre} (${d.nivel})`,
-    avisoCuerpo: lista({ Marca: d.nombre, Nivel: d.nivel, Email: d.email, 'Monto a pagar': d.monto }),
+    avisoCuerpo: lista({ Marca: d.nombre, Nivel: d.nivel, Email: d.email, 'Monto a pagar': d.monto || 'Sin pago (responde OK)' }),
+  }),
+
+  // Automático: 36 hs después de la confirmación, si en el panel no está tildado "Pagó / OK".
+  marca_recordatorio: (d) => ({
+    asunto: `Recordatorio: confirmá el lugar de ${d.nombre} en el Festival de Solsticio 🌿`,
+    cuerpo: `
+      <p>¡Hola${d.contacto_nombre ? ' ' + nombre(d.contacto_nombre) : ''}!</p>
+      <p>Hace poco te confirmamos el lugar de <b>${esc(d.nombre)}</b> (nivel <b>${esc(d.nivel)}</b>)
+      en el <b>Festival de Solsticio</b> del sábado 19 de diciembre, y todavía no nos llegó tu confirmación.</p>
+      ${confirmarPresencia(d)}
+      <p>Si ya lo hiciste, ¡gracias! Ignorá este mensaje.</p>
+      ${boton(SITIO + '/marcas-aliadas', 'Ver la propuesta')}
+      <p>Con gratitud,<br>${FIRMA}</p>`,
   }),
 
   pedido_nuevo: (d) => {
@@ -379,6 +394,25 @@ function revisarDesafioCadaHora() {
   const hora = Number(Utilities.formatDate(new Date(), 'America/Argentina/Mendoza', 'H'));
   if (hora < 7 || hora > 22) return;
   enviarDesafioDiario();
+  try { recordarMarcas(); } catch (err) { console.error('Recordatorio de marcas', err); }
+}
+
+/** Recordatorio a las marcas confirmadas hace 36 hs que todavía no figuran como "Pagó / OK". Corre cada hora. */
+function recordarMarcas() {
+  const secreto = PropertiesService.getScriptProperties().getProperty('SECRETO');
+  const marcas = llamarSupabase('marcas_recordatorio_pendientes', { p_secreto: secreto }) || [];
+  const hechas = [];
+  for (const d of marcas) {
+    if (MailApp.getRemainingDailyQuota() <= 3) break;   // si no hay cupo, queda para la próxima hora
+    try {
+      const t = TEXTOS.marca_recordatorio(d);
+      enviar(d.email, t.asunto, t.cuerpo, 'Festival', false);
+      contarEnvio();
+      hechas.push(d.id);
+    } catch (err) { console.error('No se pudo recordar a ' + d.email, err); }
+  }
+  if (hechas.length) llamarSupabase('marcas_marcar_recordadas', { p_secreto: secreto, p_ids: hechas });
+  console.log('Recordatorios a marcas: ' + hechas.length);
 }
 
 /** Para ver cómo queda: manda el mail del día de hoy SOLO a la casilla de avisos (no a las inscriptas). */
@@ -462,6 +496,18 @@ function pesos(n) { return n == null ? '—' : '$ ' + String(Math.round(n)).repl
 function ig(u) { return u ? '@' + u + ' (instagram.com/' + u + ')' : null; }
 function boton(url, texto) {
   return `<p style="margin:20px 0"><a href="${url}" style="background:#2A4030;color:#ffffff;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:bold;display:inline-block">${esc(texto)}</a></p>`;
+}
+function ul(titulo, items) {
+  return titulo && (items || []).length ? `<p><b>${esc(titulo)}</b></p><ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+}
+/** Cómo confirma la marca: con el comprobante (si paga) o respondiendo OK (Semilla). */
+function confirmarPresencia(d) {
+  const acuerdo = (d.acuerdo || []).length ? ' Al responder, das tu conformidad con el acuerdo.' : '';
+  return d.monto
+    ? `<p><b>Para confirmar tu presencia</b>, transferí <b>${esc(d.monto)}</b> al alias <b>${esc(d.alias)}</b>
+       (Mercado Pago de Micelia) dentro de las <b>${esc(d.plazo || '24 hs')}</b>, poniendo el nombre de tu marca en el concepto,
+       y <b>respondé este mail con el comprobante</b>.${acuerdo}</p>`
+    : `<p><b>Para confirmar tu presencia</b>, respondé este mail con un <b>OK</b>.${acuerdo}</p>`;
 }
 function lista(obj) {
   return '<table style="border-collapse:collapse">' + Object.keys(obj).filter((k) => obj[k] != null && obj[k] !== '')

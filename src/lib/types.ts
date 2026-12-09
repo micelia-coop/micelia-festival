@@ -41,6 +41,7 @@ export type Marca = {
   rol?: string | null; nivel_sugerido?: string | null; contacto_nombre?: string | null; contacto_via?: string | null
   responsable?: string | null; como?: string | null; primer_contacto?: string | null; seguimiento_estado?: string
   proximo_paso?: string | null; seguimiento_fecha?: string | null; pago?: boolean; pago_fecha?: string | null
+  confirmada_at?: string | null; recordatorio_at?: string | null
 }
 
 export type Producto = {
