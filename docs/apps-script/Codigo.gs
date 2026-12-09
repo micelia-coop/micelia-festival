@@ -236,19 +236,52 @@ function doPost(e) {
     const t = plantilla(d);
     const destinatario = t.para || d.email || d.contacto_email;
     const etiqueta = etiquetaDe(pedido.evento);
-    if (t.asunto && destinatario) enviar(destinatario, t.asunto, t.cuerpo, etiqueta, false);
-    if (t.aviso && !d.reenvio) enviar(casillaAvisos(), '[' + etiqueta + '] ' + t.aviso, t.avisoCuerpo || '', etiqueta, true);   // en un reenvío no avisamos de nuevo
+    // 1) El mail a la persona (inscripta, marca, compradora) sale siempre.
+    if (t.asunto && destinatario) { enviar(destinatario, t.asunto, t.cuerpo, etiqueta, false); contarEnvio(); }
+    // 2) Los avisos internos tienen MENOS prioridad que el mail diario del desafío:
+    //    solo salen si sobra cupo de Gmail (todo se ve igual en el panel).
+    //    Las nuevas inscriptas al desafío ya no generan aviso (se ven en Panel → Desafío).
+    if (t.aviso && !d.reenvio && pedido.evento !== 'desafio_inscripcion' && hayLugarParaAvisos()) {
+      enviar(casillaAvisos(), '[' + etiqueta + '] ' + t.aviso, t.avisoCuerpo || '', etiqueta, true);   // en un reenvío no avisamos de nuevo
+      contarEnvio();
+    }
     // Si el pedido lo cobra otra cuenta (ej. la Mañana → Respira y Transfórmate), le avisamos también a esa persona.
     const avisoExtra = d.pago && d.pago.aviso_email;
-    if (t.aviso && avisoExtra && avisoExtra !== casillaAvisos() && /^pedido_(nuevo|comprobante_enviado)$/.test(pedido.evento)) {
+    if (t.aviso && avisoExtra && avisoExtra !== casillaAvisos() && /^pedido_(nuevo|comprobante_enviado)$/.test(pedido.evento)
+        && hayLugarParaAvisos()) {
       enviar(avisoExtra, '[Festival · Mañana] ' + t.aviso,
         (t.avisoCuerpo || '') + boton(SITIO + '/panel/pagos', 'Ver y validar en el panel'), etiqueta, false);
+      contarEnvio();
     }
     return respuesta('ok');
   } catch (err) {
     console.error(err);
     return respuesta('error: ' + err);
   }
+}
+
+// ======================= PRIORIDAD DEL CUPO DE GMAIL =======================
+// Gmail deja ~100 destinatarios cada 24 hs. El mail diario del desafío va primero:
+// le reservamos un lugar por cada inscripta (+5 de margen) y el resto queda para lo demás.
+
+function claveHoy(prefijo) {
+  return prefijo + Utilities.formatDate(new Date(), 'America/Argentina/Mendoza', 'yyyyMMdd');
+}
+
+/** Cuenta los mails que NO son del desafío diario mandados hoy. */
+function contarEnvio() {
+  const props = PropertiesService.getScriptProperties();
+  const k = claveHoy('ENVIOS_');
+  props.setProperty(k, String(Number(props.getProperty(k) || 0) + 1));
+}
+
+/** ¿Queda lugar para un aviso interno sin quitarle cupo al desafío de mañana? */
+function hayLugarParaAvisos() {
+  const props = PropertiesService.getScriptProperties();
+  const usados = Number(props.getProperty(claveHoy('ENVIOS_')) || 0);
+  const inscriptas = Number(props.getProperty('INSCRIPTAS') || 80);
+  const libres = Math.max(100 - inscriptas - 5, 0);
+  return usados < libres && MailApp.getRemainingDailyQuota() > 5;
 }
 
 function doGet() { return respuesta('Mails del Festival de Solsticio: funcionando 🌿'); }
@@ -260,8 +293,9 @@ function enviarDesafioDiario() {
   const secreto = PropertiesService.getScriptProperties().getProperty('SECRETO');
   const datos = llamarSupabase('desafio_pendientes_hoy', { p_secreto: secreto, p_limite: 90 });
   avisarSiHayMuchas(datos.total_inscriptas);
+  if (datos.total_inscriptas) PropertiesService.getScriptProperties().setProperty('INSCRIPTAS', String(datos.total_inscriptas));
   if (!datos.dia) { console.log('Hoy no hay día publicado con video.'); return; }
-  const cupo = Math.max(MailApp.getRemainingDailyQuota() - 10, 0);   // dejamos lugar para avisos y compras
+  const cupo = Math.max(MailApp.getRemainingDailyQuota() - 3, 0);   // el desafío tiene prioridad: casi todo el cupo es para él
   const enviados = [];
   for (const p of datos.pendientes.slice(0, cupo)) {
     try {
@@ -277,7 +311,9 @@ function enviarDesafioDiario() {
   const yaAvisado = PropertiesService.getScriptProperties().getProperty(hoyClave);
   if (faltan > 0 && !yaAvisado) PropertiesService.getScriptProperties().setProperty(hoyClave, 'si');
   if (faltan > 0 && !yaAvisado) enviar(casillaAvisos(), `[Desafío] ⚠️ Mail del día: faltaron ${faltan} por el límite diario de Gmail`,
-    '<p>Hoy no alcanzó el cupo de Gmail para mandar el mail del desafío a todas. Hay que ver otra forma de envío.</p>', 'Desafío', true);
+    `<p>Hoy no alcanzó el cupo de Gmail para mandar el mail del desafío a todas (faltan ${faltan}).</p>
+     <p>No hace falta hacer nada: cada hora (7 a 22 hs) el sistema vuelve a intentar y les manda a las que faltan a medida que Gmail libera cupo.</p>
+     <p>Si es urgente, se puede mandar a mano con CCO y después marcarlas como enviadas.</p>`, 'Desafío', true);
 }
 
 /**
