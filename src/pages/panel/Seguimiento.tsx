@@ -3,7 +3,7 @@ import { Card, Input, Select } from '../../components/ui'
 import { useConfig } from '../../lib/config'
 import { pesos } from '../../lib/format'
 import { montoNivel, propuestaCompleta } from '../../lib/propuesta'
-import { supabase } from '../../lib/supabase'
+import { supabase, urlDescarga } from '../../lib/supabase'
 import type { Marca } from '../../lib/types'
 
 export const ESTADOS_SEG = ['Por contactar', 'Contactada', 'Respondió', 'Interesada', 'Confirmada', 'Pagó', 'No puede', 'Sin respuesta']
@@ -136,7 +136,8 @@ export default function Seguimiento({ marcas, onAbrir, onCambio }: { marcas: Mar
                 <td className="px-2 py-2"><input type="date" className={sel} defaultValue={m.seguimiento_fecha ?? ''} onChange={(e) => guardar(m, { seguimiento_fecha: e.target.value || null })} />
                   {vencido(m) && <p className="text-xs font-bold text-error">⚠️ vencido</p>}</td>
                 <td className="px-2 py-2 text-center">{postuloWeb(m) ? <span title="Se postuló o completó el registro">✅ {nivelElegido(m) ?? ''}</span> : '—'}</td>
-                <td className="px-2 py-2 text-center">{m.logo_path ? '✅' : '—'}</td>
+                <td className="px-2 py-2 text-center">{m.logo_path
+                  ? <a href={urlDescarga('marcas', m.logo_path, m.nombre)} download title={`Descargar el logo de ${m.nombre}`} className="font-bold underline">✅ ⬇️</a> : '—'}</td>
                 <td className="px-2 py-2 text-center">{m.registro_completado_at || m.descripcion ? '✅' : '—'}</td>
                 <td className="px-2 py-2 text-center"><input type="checkbox" className="size-5 accent-bosque" checked={!!m.pago} aria-label={`Pago de ${m.nombre}`}
                   onChange={(e) => guardar(m, { pago: e.target.checked, pago_fecha: e.target.checked ? new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10) : null })} />

@@ -27,3 +27,10 @@ export function urlPublica(bucket: string, path?: string | null): string | undef
   if (/^https?:\/\//.test(path)) return path
   return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl
 }
+
+/** Link que DESCARGA el archivo original (sin achicar), con un nombre prolijo. Ej: "petruka-logo.png". */
+export function urlDescarga(bucket: string, path: string, nombre: string): string {
+  const ext = (path.split('.').pop() || 'png').toLowerCase()
+  const limpio = nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase()
+  return supabase.storage.from(bucket).getPublicUrl(path, { download: `${limpio || 'logo'}-logo.${ext}` }).data.publicUrl
+}

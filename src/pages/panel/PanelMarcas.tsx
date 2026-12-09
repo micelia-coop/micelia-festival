@@ -1,7 +1,7 @@
 import { useEffect, useState, type ChangeEvent } from 'react'
 import { Alerta, Button, Card, Field, Input, Select, Spinner, Textarea } from '../../components/ui'
 import { fechaHora, pesos } from '../../lib/format'
-import { rpc, supabase, urlPublica } from '../../lib/supabase'
+import { rpc, supabase, urlPublica, urlDescarga } from '../../lib/supabase'
 import { linkWa, origen } from '../../lib/whatsapp'
 import { copiarTexto } from '../../lib/copiar'
 import { useConfig } from '../../lib/config'
@@ -167,7 +167,8 @@ function EditorMarca({ marca, onVolver }: { marca: Marca; onVolver: () => void }
         <Field label="Notas internas"><Textarea value={m.notas_internas ?? ''} onChange={(e) => set('notas_internas', e.target.value)} /></Field>
         <div className="flex items-center gap-3">
           {m.logo_path && <img src={urlPublica('marcas', m.logo_path)} alt="" className="size-16 rounded-2xl bg-white object-contain p-1 ring-1 ring-secundario" />}
-          <label className="cursor-pointer rounded-2xl bg-secundario/60 px-4 py-3 font-bold">Subir logo<input type="file" accept="image/*" className="sr-only" onChange={logo} /></label>
+          <label className="cursor-pointer rounded-2xl bg-secundario/60 px-4 py-3 font-bold">{m.logo_path ? 'Cambiar logo' : 'Subir logo'}<input type="file" accept="image/*" className="sr-only" onChange={logo} /></label>
+          {m.logo_path && <a href={urlDescarga('marcas', m.logo_path, m.nombre)} download className="rounded-2xl bg-bosque px-4 py-3 font-bold text-white">⬇️ Descargar logo</a>}
         </div>
       </Card>
       <ConfirmarLugar m={m} onCambio={(c) => setM((x) => ({ ...x, ...c }))} />
