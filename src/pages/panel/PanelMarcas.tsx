@@ -382,8 +382,8 @@ const CAMPOS_P: { titulo: string; campos: CampoP[] }[] = [
     { k: 'pago_alias', label: 'Alias para transferir', hint: 'Ej: miceliacoop.mp' }, { k: 'pago_plazo', label: 'Plazo para pagar', hint: 'Ej: 24 hs' },
     { k: 'pago_texto', label: 'Indicaciones', largo: true },
   ] },
-  { titulo: '📜 Acuerdo con las marcas (va en el mail de confirmación)', campos: [
-    { k: 'acuerdo', label: 'Texto del acuerdo', largo: true, hint: 'Es igual para todos los niveles. Un punto por renglón. Al responder el mail (con el comprobante, o con OK si es Semilla) la marca da conformidad.' },
+  { titulo: '📜 "Lo más importante para nosotras" (mail de confirmación, igual para todos)', campos: [
+    { k: 'acuerdo', label: 'Puntos del acuerdo', largo: true, hint: 'Un punto por renglón. Escribí {codigo} donde va el código de descuento de cada marca: se completa solo. Los bloques de cada nivel se editan más abajo, en Niveles → "Para el mail".' },
   ] },
   { titulo: 'Mensaje de invitación (WhatsApp)', campos: [
     { k: 'mensaje_invitacion', label: 'Mensaje', largo: true, hint: 'Usá {nombre}, {proyecto} y {link}: se reemplazan solos' },
@@ -434,6 +434,9 @@ function EditorPropuesta() {
               <Field label="Aportás" hint="Un ítem por renglón"><Textarea rows={3} value={n.aportas} onChange={(e) => setNivel(i, 'aportas', e.target.value)} /></Field>
               <Field label="Recibís de Micelia" hint="Un ítem por renglón"><Textarea rows={4} value={n.recibis} onChange={(e) => setNivel(i, 'recibis', e.target.value)} /></Field>
               <Field label="Nota (opcional)" hint="Ej: horario de presencia"><Input value={n.nota} onChange={(e) => setNivel(i, 'nota', e.target.value)} /></Field>
+              <p className="pt-2 text-sm font-bold">📩 Para el mail de acuerdo (no se ve en la web)</p>
+              <Field label="Te comprometés a" hint="Un ítem por renglón"><Textarea rows={5} value={n.mail_compromiso ?? ''} onChange={(e) => setNivel(i, 'mail_compromiso', e.target.value)} /></Field>
+              <Field label="Recibís de Micelia (mail)" hint="Un ítem por renglón"><Textarea rows={5} value={n.mail_recibis ?? ''} onChange={(e) => setNivel(i, 'mail_recibis', e.target.value)} /></Field>
             </div>
           ))}
         </fieldset>
@@ -557,6 +560,11 @@ function ConfirmarLugar({ m, onCambio }: { m: Marca; onCambio: (c: Partial<Marca
   const [nivel, setNivel] = useState(sugerido)
   const [email, setEmail] = useState(emailConocido)
   const [personal, setPersonal] = useState('')
+  const [codigos, setCodigos] = useState<string[] | null>(null)
+  useEffect(() => {
+    supabase.from('codigos_descuento').select('codigo').eq('marca_id', m.id).eq('activo', true).order('created_at')
+      .then(({ data }) => setCodigos((data ?? []).map((x: { codigo: string }) => x.codigo)))
+  }, [m.id])
   const [estado, setEstado] = useState<'' | 'enviando' | string>('')
   const n = p.niveles.find((x) => x.nombre === nivel)
   const monto = n ? montoNivel(n) : null
@@ -565,8 +573,10 @@ function ConfirmarLugar({ m, onCambio }: { m: Marca; onCambio: (c: Partial<Marca
     if (!n) return
     setEstado('enviando')
     const conStand = /stand/i.test(n.recibis)
-    const datos = { nivel: n.nombre, aportas: lineas(n.aportas), recibis: lineas(n.recibis), nota: n.nota || null,
-      monto, alias: p.pago_alias, plazo: p.pago_plazo, acuerdo: lineas(p.acuerdo ?? ''),
+    const codigo = codigos?.[0] ?? null
+    const acuerdo = lineas(p.acuerdo ?? '').map((x) => x.replace(/\s*\{codigo\}/g, codigo ? ' ' + codigo : ''))
+    const datos = { nivel: n.nombre, aportas: lineas(n.mail_compromiso || n.aportas), recibis: lineas(n.mail_recibis || n.recibis), nota: n.nota || null,
+      monto, alias: p.pago_alias, plazo: p.pago_plazo, acuerdo, codigo,
       ...(conStand ? { stand_titulo: p.stand_titulo, stand_traer: lineas(p.stand_traer), brinda_titulo: p.brinda_titulo, brinda: lineas(p.brinda) } : {}),
       lluvia: p.lluvia || null, tiene_logo: !!m.logo_path, personal: personal.trim() || null }
     const { error } = await supabase.rpc('confirmar_marca', { p_marca: m.id, p_email: email.trim(), p_datos: datos })
@@ -579,9 +589,9 @@ function ConfirmarLugar({ m, onCambio }: { m: Marca; onCambio: (c: Partial<Marca
   return (
     <Card className="space-y-3" acento="var(--color-exito)">
       <h2 className="text-xl font-bold">✅ Confirmar lugar y enviar mail</h2>
-      <p className="text-sm text-bosque/80">Le llega un mail con su nivel, su aporte, lo que recibe, el acuerdo y cómo confirmar: con el comprobante de pago (alias {p.pago_alias}, {p.pago_plazo}) o, si es Semilla, respondiendo OK. La marca queda como <strong>Confirmada</strong>.</p>
-      <p className="text-sm text-bosque/80">⏰ Raíz y Copa: si a las 36 hs no tiene tildado <strong>Pagó</strong>, le llega un recordatorio de pago automático (una sola vez). Semilla no recibe recordatorio: en el mail se le pide el OK y se le recuerda que tiene hasta el 15/12 para rendir las 3 entradas.</p>
-      {!(p.acuerdo ?? '').trim() && <p className="text-sm font-bold text-error">⚠️ Todavía no cargaste el texto del acuerdo (🗂️ Fichas y herramientas → Textos de la propuesta → Acuerdo).</p>}
+      <p className="text-sm text-bosque/80">Le llega el mail <strong>"Tu lugar en el Festival de Micelia 🌿 acuerdo y próximos pasos"</strong>: su nivel, lo que se compromete y recibe, lo más importante (con su código), cómo confirmar y, si tiene stand, qué traer. La marca queda como <strong>Confirmada</strong>.</p>
+      <p className="text-sm text-bosque/80">💳 Raíz y Copa confirman pagando (alias {p.pago_alias}, {p.pago_plazo}) y mandando el comprobante; si a las 36 hs no tiene tildado <strong>Pagó</strong>, le llega un recordatorio automático (una sola vez). 🌱 Semilla confirma respondiendo OK y vendiendo las 3 entradas hasta el 18/12.</p>
+      {codigos && <p className={`text-sm font-bold ${codigos.length ? '' : 'text-error'}`}>{codigos.length ? `🎟️ Código que va en el mail: ${codigos[0]}` : '⚠️ Esta marca no tiene código de descuento: crealo abajo antes de mandar el mail.'}</p>}
       {m.confirmada_at && <p className="text-sm">📩 Mail enviado el {fechaHora(m.confirmada_at)}{m.recordatorio_at ? ` · recordatorio enviado el ${fechaHora(m.recordatorio_at)}` : m.pago ? ' · ya figura Pagó ✓' : ''}</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Nivel"><Select value={nivel} onChange={(e) => setNivel(e.target.value)}>{p.niveles.map((x) => <option key={x.nombre}>{x.nombre}</option>)}</Select></Field>
@@ -592,7 +602,7 @@ function ConfirmarLugar({ m, onCambio }: { m: Marca; onCambio: (c: Partial<Marca
       {n && <p className="text-sm"><strong>Aporte:</strong> {lineas(n.aportas).join(' · ')}{monto ? <> · <strong>a pagar {monto}</strong></> : ' · sin pago'}</p>}
       <Button disabled={estado === 'enviando' || !email.trim()} onClick={enviar}>{estado === 'enviando' ? 'Enviando…' : '📩 Confirmar lugar y enviar mail'}</Button>
       {estado && estado !== 'enviando' && <p className={`text-sm font-bold ${estado.startsWith('Error') ? 'text-error' : 'text-exito'}`}>{estado}</p>}
-      <p className="text-xs text-bosque/70">Cuando llegue el comprobante (le responden a ese mail), tildá <strong>Pago recibido</strong> acá o en Seguimiento.</p>
+      <p className="text-xs text-bosque/70">Cuando llegue el comprobante (o, si es Semilla, cuando vendió las 3 entradas), tildá <strong>Pagó</strong> acá o en Seguimiento.</p>
     </Card>
   )
 }

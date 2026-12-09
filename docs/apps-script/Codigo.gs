@@ -94,41 +94,41 @@ const TEXTOS = {
 
   // Lo manda Alianzas desde el panel (ficha de la marca → "Confirmar lugar y enviar mail")
   marca_confirmada: (d) => ({
-    asunto: `¡${d.nombre} ya tiene su lugar en el Festival de Solsticio! 🌿`,
+    asunto: 'Tu lugar en el Festival de Micelia 🌿 acuerdo y próximos pasos',
     cuerpo: `
-      <p>¡Hola${d.contacto_nombre ? ' ' + nombre(d.contacto_nombre) : ''}!</p>
-      <p>Te confirmamos el lugar de <b>${esc(d.nombre)}</b> en el <b>Festival de Solsticio</b>,
-      el <b>sábado 19 de diciembre</b>, como <b>nivel ${esc(d.nivel)}</b>. ¡Gracias por ser parte!</p>
+      <p>Hola${d.contacto_nombre ? ' ' + nombre(d.contacto_nombre) : ''}:</p>
+      <p>¡Gracias por sumarte como marca aliada al <b>Festival de Micelia</b> del <b>sábado 19/12</b> en <b>Eviterna (Guaymallén)</b>!
+      Te dejamos por escrito lo que acordamos, para que quede todo claro.</p>
       ${d.personal ? `<p>${esc(d.personal).replace(/\n/g, '<br>')}</p>` : ''}
-      ${ul('Tu aporte', d.aportas)}
-      ${ul('Recibís de Micelia', d.recibis)}
-      ${d.nota ? `<p>⏰ ${esc(d.nota)}</p>` : ''}
+      <p style="font-size:17px">Tu nivel: <b>${esc(String(d.nivel || '').toUpperCase())}</b>${d.monto ? ` (aporte: ${esc(d.monto)})` : ''}</p>
+      ${ul('Te comprometés a:', d.aportas)}
+      ${ul('Recibís de Micelia:', d.recibis)}
+      ${(d.acuerdo || []).length ? `<div style="background:#f4f1fa;border-radius:12px;padding:12px 16px;margin:16px 0">
+        <p style="margin-top:0"><b>Lo más importante para nosotras:</b></p><ul>${d.acuerdo.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      ${confirmarPresencia(d)}
       ${ul(d.stand_titulo, d.stand_traer)}
       ${ul(d.brinda_titulo, d.brinda)}
       ${d.lluvia ? `<p>${esc(d.lluvia)}</p>` : ''}
-      ${(d.acuerdo || []).length ? `<div style="background:#f4f1fa;border-radius:12px;padding:12px 16px;margin:16px 0">
-        <p style="margin-top:0"><b>📜 Acuerdo</b></p><ul>${d.acuerdo.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
-      ${confirmarPresencia(d)}
       ${d.tiene_logo ? '' : `<p>🎨 Si todavía no pudiste cargar el logo de tu marca en la web de Micelia,
         <b>adjuntalo en la respuesta a este mail</b> así armamos las piezas de difusión.</p>`}
-      <p>Toda la info del festival y de los niveles:</p>
+      <p>Si algo de lo acordado no te cierra o tenés dudas, escribinos hoy mismo y lo charlamos.</p>
       ${boton(SITIO + '/marcas-aliadas', 'Ver la propuesta')}
-      <p>Nos vemos en el bosque,<br>${FIRMA}</p>`,
+      <p>¡Gracias por tejer esta red micelar con nosotras!<br>${FIRMA}</p>`,
     aviso: `Lugar confirmado: ${d.nombre} (${d.nivel})`,
-    avisoCuerpo: lista({ Marca: d.nombre, Nivel: d.nivel, Email: d.email, 'Monto a pagar': d.monto || 'Sin pago (responde OK)' }),
+    avisoCuerpo: lista({ Marca: d.nombre, Nivel: d.nivel, Email: d.email, Código: d.codigo, 'Monto a pagar': d.monto || 'Sin pago (responde OK)' }),
   }),
 
   // Automático: 36 hs después de la confirmación, solo Raíz y Copa (las que pagan), si en el panel no está tildado "Pagó".
   marca_recordatorio: (d) => ({
-    asunto: `Recordatorio: confirmá el lugar de ${d.nombre} en el Festival de Solsticio 🌿`,
+    asunto: `Recordatorio: tu lugar en el Festival de Micelia 🌿`,
     cuerpo: `
-      <p>¡Hola${d.contacto_nombre ? ' ' + nombre(d.contacto_nombre) : ''}!</p>
-      <p>Hace poco te confirmamos el lugar de <b>${esc(d.nombre)}</b> (nivel <b>${esc(d.nivel)}</b>)
-      en el <b>Festival de Solsticio</b> del sábado 19 de diciembre, y todavía no nos llegó el comprobante de pago.</p>
-      ${confirmarPresencia(d)}
-      <p>Si ya lo hiciste, ¡gracias! Ignorá este mensaje.</p>
-      ${boton(SITIO + '/marcas-aliadas', 'Ver la propuesta')}
-      <p>Con gratitud,<br>${FIRMA}</p>`,
+      <p>Hola${d.contacto_nombre ? ' ' + nombre(d.contacto_nombre) : ''}:</p>
+      <p>Hace poco te mandamos el acuerdo de <b>${esc(d.nombre)}</b> (nivel <b>${esc(d.nivel)}</b>) para el
+      <b>Festival de Micelia</b> del sábado 19/12, y todavía no nos llegó el comprobante de pago.</p>
+      <p><b>Para confirmar tu lugar</b>, abonás <b>${esc(d.monto)}</b> al alias <b>${esc(d.alias)}</b> (Mercado Pago de Micelia),
+      con el nombre de tu marca en el concepto, y nos <b>enviás el comprobante respondiendo este email</b>.</p>
+      <p>Si ya lo hiciste, ¡gracias! Ignorá este mensaje. Y si algo no te cierra, escribinos y lo charlamos.</p>
+      <p>¡Gracias por tejer esta red micelar con nosotras!<br>${FIRMA}</p>`,
   }),
 
   pedido_nuevo: (d) => {
@@ -505,13 +505,12 @@ function ul(titulo, items) {
 }
 /** Cómo confirma la marca: con el comprobante (si paga) o respondiendo OK (Semilla). */
 function confirmarPresencia(d) {
-  const acuerdo = (d.acuerdo || []).length ? ' Al responder, das tu conformidad con el acuerdo.' : '';
   return d.monto
-    ? `<p><b>Para confirmar tu presencia</b>, transferí <b>${esc(d.monto)}</b> al alias <b>${esc(d.alias)}</b>
-       (Mercado Pago de Micelia) dentro de las <b>${esc(d.plazo || '24 hs')}</b>, poniendo el nombre de tu marca en el concepto,
-       y <b>respondé este mail con el comprobante</b>.${acuerdo}</p>`
-    : `<p><b>Para confirmar tu presencia</b>, respondé este mail con un <b>OK</b>.${acuerdo}</p>
-       <p>📅 Recordá que tenés tiempo <b>hasta el 15/12</b> para rendir las <b>3 entradas</b>.</p>`;
+    ? `<p><b>Para confirmar tu lugar:</b> abonar <b>${esc(d.monto)}</b> dentro de las <b>${esc(d.plazo || '24 hs')}</b> de recibido este email.</p>
+       <p><b>Datos para el pago:</b> alias <b>${esc(d.alias)}</b> (Mercado Pago de Micelia). En el concepto poné el nombre de tu marca.
+       Una vez abonado, <b>enviános el comprobante respondiendo este email</b>. Al responder, das tu conformidad con lo acordado.</p>`
+    : `<p><b>Para confirmar tu lugar:</b> respondé este email con un <b>OK</b> (así nos das tu conformidad con lo acordado)
+       y tené vendidas las <b>3 entradas</b> con tu código <b>hasta el 18/12</b>.</p>`;
 }
 function lista(obj) {
   return '<table style="border-collapse:collapse">' + Object.keys(obj).filter((k) => obj[k] != null && obj[k] !== '')
