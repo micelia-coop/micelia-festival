@@ -1,6 +1,6 @@
 -- =============================================================
 -- 0024 · Mail de confirmación de marcas con el ACUERDO
---         + recordatorio automático a las 36 hs si todavía no pagó / no respondió OK.
+--         + recordatorio automático de PAGO a las 36 hs (solo niveles que pagan: Raíz y Copa).
 -- =============================================================
 alter table public.marcas add column if not exists confirmada_at   timestamptz;
 alter table public.marcas add column if not exists confirmacion    jsonb;        -- lo que se le mandó en el mail (para el recordatorio)
@@ -28,7 +28,8 @@ end; $$;
 revoke execute on function public.confirmar_marca(uuid, text, jsonb) from public, anon;
 grant execute on function public.confirmar_marca(uuid, text, jsonb) to authenticated;
 
--- Marcas confirmadas hace más de 36 hs que todavía no tienen tildado "Pagó / OK" y no recibieron recordatorio.
+-- Marcas confirmadas hace más de 36 hs, de un nivel CON monto (Raíz / Copa), que todavía no tienen tildado "Pagó"
+-- y no recibieron recordatorio. Semilla no paga: no recibe este recordatorio.
 create or replace function public.marcas_recordatorio_pendientes(p_secreto text)
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
 begin
@@ -39,7 +40,8 @@ begin
     where m.estado = 'confirmada' and not m.pago
       and m.confirmada_at < now() - interval '36 hours'
       and m.recordatorio_at is null
-      and m.confirmacion ? 'email'), '[]'::jsonb);
+      and m.confirmacion ? 'email'
+      and nullif(trim(coalesce(m.confirmacion->>'monto', '')), '') is not null), '[]'::jsonb);
 end; $$;
 
 create or replace function public.marcas_marcar_recordadas(p_secreto text, p_ids uuid[])

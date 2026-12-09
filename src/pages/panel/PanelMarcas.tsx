@@ -163,7 +163,7 @@ function EditorMarca({ marca, onVolver }: { marca: Marca; onVolver: () => void }
         <Field label="Estado"><Select value={m.seguimiento_estado ?? 'Por contactar'} onChange={(e) => set('seguimiento_estado', e.target.value)}>{[...new Set([...ESTADOS_SEG, ...(m.seguimiento_estado ? [m.seguimiento_estado] : [])])].map((x) => <option key={x}>{x}</option>)}</Select></Field>
         <Field label="Próximo paso"><Textarea rows={2} value={m.proximo_paso ?? ''} onChange={(e) => set('proximo_paso', e.target.value || null)} /></Field>
         <Field label="Fecha de seguimiento"><Input type="date" value={m.seguimiento_fecha ?? ''} onChange={(e) => set('seguimiento_fecha', e.target.value || null)} /></Field>
-        <label className="flex items-center gap-2 font-bold"><input type="checkbox" className="size-5 accent-bosque" checked={!!m.pago} onChange={(e) => set('pago', e.target.checked)} /> Pagó / OK (Semilla: respondió OK)</label>
+        <label className="flex items-center gap-2 font-bold"><input type="checkbox" className="size-5 accent-bosque" checked={!!m.pago} onChange={(e) => set('pago', e.target.checked)} /> Pagó (Semilla: rindió las 3 entradas)</label>
         <Field label="Notas internas"><Textarea value={m.notas_internas ?? ''} onChange={(e) => set('notas_internas', e.target.value)} /></Field>
         <div className="flex items-center gap-3">
           {m.logo_path && <img src={urlPublica('marcas', m.logo_path)} alt="" className="size-16 rounded-2xl bg-white object-contain p-1 ring-1 ring-secundario" />}
@@ -578,9 +578,9 @@ function ConfirmarLugar({ m, onCambio }: { m: Marca; onCambio: (c: Partial<Marca
     <Card className="space-y-3" acento="var(--color-exito)">
       <h2 className="text-xl font-bold">✅ Confirmar lugar y enviar mail</h2>
       <p className="text-sm text-bosque/80">Le llega un mail con su nivel, su aporte, lo que recibe, el acuerdo y cómo confirmar: con el comprobante de pago (alias {p.pago_alias}, {p.pago_plazo}) o, si es Semilla, respondiendo OK. La marca queda como <strong>Confirmada</strong>.</p>
-      <p className="text-sm text-bosque/80">⏰ Si a las 36 hs no tiene tildado <strong>Pagó / OK</strong>, le llega un recordatorio automático (una sola vez).</p>
+      <p className="text-sm text-bosque/80">⏰ Raíz y Copa: si a las 36 hs no tiene tildado <strong>Pagó</strong>, le llega un recordatorio de pago automático (una sola vez). Semilla no recibe recordatorio: en el mail se le pide el OK y se le recuerda que tiene hasta el 15/12 para rendir las 3 entradas.</p>
       {!(p.acuerdo ?? '').trim() && <p className="text-sm font-bold text-error">⚠️ Todavía no cargaste el texto del acuerdo (🗂️ Fichas y herramientas → Textos de la propuesta → Acuerdo).</p>}
-      {m.confirmada_at && <p className="text-sm">📩 Mail enviado el {fechaHora(m.confirmada_at)}{m.recordatorio_at ? ` · recordatorio enviado el ${fechaHora(m.recordatorio_at)}` : m.pago ? ' · ya figura Pagó / OK ✓' : ''}</p>}
+      {m.confirmada_at && <p className="text-sm">📩 Mail enviado el {fechaHora(m.confirmada_at)}{m.recordatorio_at ? ` · recordatorio enviado el ${fechaHora(m.recordatorio_at)}` : m.pago ? ' · ya figura Pagó ✓' : ''}</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Nivel"><Select value={nivel} onChange={(e) => setNivel(e.target.value)}>{p.niveles.map((x) => <option key={x.nombre}>{x.nombre}</option>)}</Select></Field>
         <Field label="Email de la marca"><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="marca@mail.com" /></Field>

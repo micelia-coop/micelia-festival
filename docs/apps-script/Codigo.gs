@@ -115,13 +115,13 @@ const TEXTOS = {
     avisoCuerpo: lista({ Marca: d.nombre, Nivel: d.nivel, Email: d.email, 'Monto a pagar': d.monto || 'Sin pago (responde OK)' }),
   }),
 
-  // Automático: 36 hs después de la confirmación, si en el panel no está tildado "Pagó / OK".
+  // Automático: 36 hs después de la confirmación, solo Raíz y Copa (las que pagan), si en el panel no está tildado "Pagó".
   marca_recordatorio: (d) => ({
     asunto: `Recordatorio: confirmá el lugar de ${d.nombre} en el Festival de Solsticio 🌿`,
     cuerpo: `
       <p>¡Hola${d.contacto_nombre ? ' ' + nombre(d.contacto_nombre) : ''}!</p>
       <p>Hace poco te confirmamos el lugar de <b>${esc(d.nombre)}</b> (nivel <b>${esc(d.nivel)}</b>)
-      en el <b>Festival de Solsticio</b> del sábado 19 de diciembre, y todavía no nos llegó tu confirmación.</p>
+      en el <b>Festival de Solsticio</b> del sábado 19 de diciembre, y todavía no nos llegó el comprobante de pago.</p>
       ${confirmarPresencia(d)}
       <p>Si ya lo hiciste, ¡gracias! Ignorá este mensaje.</p>
       ${boton(SITIO + '/marcas-aliadas', 'Ver la propuesta')}
@@ -397,7 +397,7 @@ function revisarDesafioCadaHora() {
   try { recordarMarcas(); } catch (err) { console.error('Recordatorio de marcas', err); }
 }
 
-/** Recordatorio a las marcas confirmadas hace 36 hs que todavía no figuran como "Pagó / OK". Corre cada hora. */
+/** Recordatorio a las marcas confirmadas hace 36 hs que todavía no figuran como "Pagó" (solo Raíz y Copa). Corre cada hora. */
 function recordarMarcas() {
   const secreto = PropertiesService.getScriptProperties().getProperty('SECRETO');
   const marcas = llamarSupabase('marcas_recordatorio_pendientes', { p_secreto: secreto }) || [];
@@ -507,7 +507,8 @@ function confirmarPresencia(d) {
     ? `<p><b>Para confirmar tu presencia</b>, transferí <b>${esc(d.monto)}</b> al alias <b>${esc(d.alias)}</b>
        (Mercado Pago de Micelia) dentro de las <b>${esc(d.plazo || '24 hs')}</b>, poniendo el nombre de tu marca en el concepto,
        y <b>respondé este mail con el comprobante</b>.${acuerdo}</p>`
-    : `<p><b>Para confirmar tu presencia</b>, respondé este mail con un <b>OK</b>.${acuerdo}</p>`;
+    : `<p><b>Para confirmar tu presencia</b>, respondé este mail con un <b>OK</b>.${acuerdo}</p>
+       <p>📅 Recordá que tenés tiempo <b>hasta el 15/12</b> para rendir las <b>3 entradas</b>.</p>`;
 }
 function lista(obj) {
   return '<table style="border-collapse:collapse">' + Object.keys(obj).filter((k) => obj[k] != null && obj[k] !== '')
