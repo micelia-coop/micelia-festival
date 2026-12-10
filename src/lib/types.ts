@@ -29,6 +29,7 @@ export type TipoEntrada = {
   restantes: number | null; incluye_almuerzo: boolean; incluye_festival: boolean; valor_canje: number; orden: number
   pregunta_mat: boolean; descuento_bolsa?: boolean
   pago_propio?: boolean; permite_mp?: boolean; pago_nombre?: string | null
+  promo_texto?: string | null
 }
 
 export type Marca = {

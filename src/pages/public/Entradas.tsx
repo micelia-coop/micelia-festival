@@ -84,6 +84,9 @@ export default function Entradas() {
               const agotada = t.restantes === 0
               return (
                 <Card key={t.id} acento={ACENTO[t.orden] ?? 'var(--color-acento)'}>
+                  {t.promo_texto && (
+                    <p className="-mt-1 mb-3 inline-block -rotate-1 rounded-xl bg-amor px-3 py-1.5 text-base font-bold text-white shadow-sm">🏷️ {t.promo_texto}</p>
+                  )}
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h2 className="text-2xl font-bold">{t.nombre}</h2>

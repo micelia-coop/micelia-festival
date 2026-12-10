@@ -110,7 +110,8 @@ function SeccionCfg({ clave, titulo, campos, valor, onGuardado }: { clave: strin
 }
 
 type Tipo = { id: string; nombre: string; descripcion: string | null; precio: number; cupo: number | null; valor_canje: number; incluye_almuerzo: boolean; incluye_festival: boolean; pregunta_mat: boolean; descuento_bolsa: boolean; venta_online: boolean;
-  pago_alias: string | null; pago_titular: string | null; pago_cvu: string | null; pago_nombre: string | null; valida_rol: string; permite_mp: boolean; pago_aviso_email?: string | null; activo: boolean; orden: number }
+  pago_alias: string | null; pago_titular: string | null; pago_cvu: string | null; pago_nombre: string | null; valida_rol: string; permite_mp: boolean; pago_aviso_email?: string | null; activo: boolean; orden: number
+  promo_texto?: string | null; promo_hasta?: string | null }
 
 function TiposEntrada() {
   const [tipos, setTipos] = useState<Tipo[]>([])
@@ -135,6 +136,12 @@ function TiposEntrada() {
             <Field label="Precio"><Input type="number" value={t.precio} onChange={(e) => set(t.id, 'precio', Number(e.target.value))} /></Field>
             <Field label="Cupo" hint="Vacío = sin tope"><Input type="number" value={t.cupo ?? ''} onChange={(e) => set(t.id, 'cupo', num(e.target.value))} /></Field>
             <Field label="Valor de canje" hint="0 = no canjeable"><Input type="number" value={t.valor_canje} onChange={(e) => set(t.id, 'valor_canje', Number(e.target.value))} /></Field>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-[2fr_1fr]">
+            <Field label="🏷️ Cartelito de promoción" hint="Ej: Hasta el 14/12 · 20% de descuento. Vacío = sin cartelito">
+              <Input value={t.promo_texto ?? ''} onChange={(e) => set(t.id, 'promo_texto', e.target.value || null)} /></Field>
+            <Field label="Mostrar hasta el" hint="Vacío = siempre. Ese día todavía se ve">
+              <Input type="date" value={t.promo_hasta ?? ''} onChange={(e) => set(t.id, 'promo_hasta', e.target.value || null)} /></Field>
           </div>
           <div className="flex flex-wrap gap-4 text-sm font-semibold">
             {(['incluye_almuerzo', 'incluye_festival', 'pregunta_mat', 'descuento_bolsa', 'permite_mp', 'venta_online', 'activo'] as const).map((k) => (
