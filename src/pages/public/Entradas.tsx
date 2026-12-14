@@ -69,7 +69,7 @@ export default function Entradas() {
         if (err) nav(`/p/${r.token}`)
         return
       }
-      nav(`/p/${r.token}`)
+      nav(`/p/${r.token}${cobraOtro?.venta_whatsapp ? '?wa=1' : ''}`)
     } catch (err) { setError((err as Error).message); setEnviando(false) }
   }
 
@@ -146,7 +146,9 @@ export default function Entradas() {
                 </div>
                 {cod && <p className={`text-sm font-bold ${cod.ok ? 'text-exito' : 'text-error'}`}>{cod.mensaje}</p>}
               </div>}
-              {cobraOtro && !mezcla && <Alerta>Esta entrada la cobra <strong>{cobraOtro.pago_nombre ?? 'otra cuenta'}</strong>: se paga por transferencia a su alias.</Alerta>}
+              {cobraOtro && !mezcla && (cobraOtro.venta_whatsapp
+                ? <Alerta>💬 Esta entrada la vende <strong>{cobraOtro.pago_nombre ?? 'otra persona'}</strong>: al continuar se abre un WhatsApp con ella para coordinar el pago (y las promos). Tu reserva queda guardada.</Alerta>
+                : <Alerta>Esta entrada la cobra <strong>{cobraOtro.pago_nombre ?? 'otra cuenta'}</strong>: se paga por transferencia a su alias.</Alerta>)}
               <MetodoPago valor={metodo} onChange={setMetodo} conMP={conMP} />
               {descuento > 0 && <p className="flex justify-between font-bold text-exito"><span>Descuento</span><span>− {pesos(descuento)}</span></p>}
               <div className="flex items-baseline justify-between border-t border-secundario pt-3">
@@ -155,7 +157,7 @@ export default function Entradas() {
               </div>
               {mezcla && <Alerta tipo="alerta">La entrada de la mañana se compra <strong>en un pedido aparte</strong>, porque la cobra {cobraOtro?.pago_nombre ?? 'otra cuenta'}. Comprá primero una y después la otra.</Alerta>}
               {error && <Alerta tipo="error">{error}</Alerta>}
-              <Button grande disabled={enviando || !nTotal || mezcla}>{enviando ? 'Reservando…' : metodo === 'mercadopago' ? 'Ir a pagar con Mercado Pago' : 'Continuar al pago'}</Button>
+              <Button grande disabled={enviando || !nTotal || mezcla}>{enviando ? 'Reservando…' : cobraOtro?.venta_whatsapp && !mezcla ? '💬 Reservar y seguir por WhatsApp' : metodo === 'mercadopago' ? 'Ir a pagar con Mercado Pago' : 'Continuar al pago'}</Button>
             </Card>
           )}
         </form>

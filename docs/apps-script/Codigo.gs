@@ -133,9 +133,21 @@ const TEXTOS = {
 
   pedido_nuevo: (d) => {
     const esEntrada = d.tipo === 'entrada';
-    const que = esEntrada ? 'tu reserva de entradas' : 'tu pedido de la Bolsa Ritual';
+    const que = esEntrada ? 'tu reserva de entradas' : 'tu pedido de la Bolsa Celestial';
     let pago;
-    if (d.metodo_pago === 'transferencia') {
+    const wa = d.pago && d.pago.whatsapp;
+    if (d.metodo_pago === 'transferencia' && wa) {
+      // Venta coordinada por WhatsApp (ej. la Mañana, que vende Den)
+      const num = String(wa).replace(/\D/g, '').replace(/^0/, '');
+      const intl = num.indexOf('54') === 0 ? num : '549' + num;
+      const quien = esc(d.pago.cobra || 'quien vende');
+      const texto = encodeURIComponent(`¡Hola! 🌿 Quiero comprar entradas para el Festival de Solsticio. Mi reserva es ${d.codigo}, a nombre de ${d.nombre}. ¿Me pasás los datos para pagar y las promos vigentes?`);
+      pago = `
+        <p><b>Para completar la compra</b>, escribile por WhatsApp a <b>${quien}</b>: te pasa los datos para pagar y las promos vigentes.
+        Cuando reciba tu pago, tus entradas se activan.</p>
+        ${boton('https://wa.me/' + intl + '?text=' + texto, 'Escribir por WhatsApp')}
+        ${boton(SITIO + '/p/' + d.token, 'Ver mi pedido')}`;
+    } else if (d.metodo_pago === 'transferencia') {
       pago = `
         <p><b>Para completar la compra:</b></p>
         <ol>

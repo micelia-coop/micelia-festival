@@ -22,6 +22,13 @@ export default function MiPedido() {
 
   const cargar = useCallback(() => rpc<PedidoPublico | null>('ver_pedido', { p_token: token }).then(setP).catch((e) => setError(e.message)), [token])
   useEffect(() => { cargar() }, [cargar])
+  // Recién compró una entrada que se vende por WhatsApp: abrimos la conversación una sola vez.
+  const [waAbierto, setWaAbierto] = useState(false)
+  useEffect(() => {
+    if (params.get('wa') !== '1' || waAbierto || !p?.pago?.whatsapp || p.estado === 'pagado') return
+    setWaAbierto(true)
+    window.location.href = waVenta(p)
+  }, [p, params, waAbierto])
 
   // Al volver de Mercado Pago, el aviso del pago puede tardar unos segundos: reconsultamos.
   useEffect(() => {
@@ -42,6 +49,7 @@ export default function MiPedido() {
 
   const urlPedido = `${origen()}/p/${p.token}`
   const contacto = config.festival.whatsapp_contacto
+  const porWhatsapp = !!p.pago?.whatsapp && p.metodo_pago === 'transferencia'
 
   return (
     <div className="mx-auto max-w-xl space-y-5">
@@ -72,7 +80,17 @@ export default function MiPedido() {
         )}
       </Card>
 
-      {p.estado !== 'pagado' && p.metodo_pago === 'transferencia' && ['pendiente', 'comprobante_enviado', 'rechazado'].includes(p.estado) && (
+      {porWhatsapp && ['pendiente', 'comprobante_enviado', 'vencido', 'rechazado'].includes(p.estado) && (
+        <Card className="space-y-3">
+          <h2 className="text-xl font-bold">💬 Coordiná el pago con {p.pago.cobra ?? 'quien vende'}</h2>
+          <p>Tu reserva quedó guardada. Escribile por WhatsApp: te pasa los datos para pagar y te cuenta las promos vigentes.
+            Cuando reciba tu pago, tu entrada se activa y la ves en esta misma página.</p>
+          <a href={waVenta(p)} target="_blank" rel="noreferrer"
+            className="block rounded-2xl bg-exito px-5 py-4 text-center text-lg font-bold text-white">Abrir WhatsApp con {p.pago.cobra ?? 'quien vende'}</a>
+        </Card>
+      )}
+
+      {!porWhatsapp && p.estado !== 'pagado' && p.metodo_pago === 'transferencia' && ['pendiente', 'comprobante_enviado', 'rechazado'].includes(p.estado) && (
         <Card>
           {p.estado === 'rechazado' && <div className="mb-3"><Alerta tipo="error">No pudimos validar el pago. Revisá el comprobante o escribinos.</Alerta></div>}
           <PagoTransferencia token={p.token} codigo={p.codigo} total={p.total} pago={p.pago} yaSubido={p.tiene_comprobante} onSubido={cargar} />
@@ -130,4 +148,12 @@ export default function MiPedido() {
       </div>
     </div>
   )
+}
+
+/** Mensaje armado para quien vende (ej. Den) con los datos del pedido. */
+function waVenta(p: PedidoPublico) {
+  const items = p.items.map((i) => `${i.cantidad} × ${i.nombre}`).join(', ')
+  const quien = (p.pago?.cobra ?? '').split(' ')[0]
+  return linkWa(p.pago?.whatsapp, `¡Hola${quien ? ' ' + quien : ''}! 🌿 Quiero comprar ${items} para el Festival de Solsticio.\n` +
+    `Mi reserva es ${p.codigo}, a nombre de ${p.nombre}.\n¿Me pasás los datos para pagar y las promos vigentes?\n${origen()}/p/${p.token}`)
 }
