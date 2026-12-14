@@ -144,7 +144,7 @@ const TEXTOS = {
       const texto = encodeURIComponent(`¡Hola! 🌿 Quiero comprar entradas para el Festival de Solsticio. Mi reserva es ${d.codigo}, a nombre de ${d.nombre}. ¿Me pasás los datos para pagar y las promos vigentes?`);
       pago = `
         <p><b>Para completar la compra</b>, escribile por WhatsApp a <b>${quien}</b>: te pasa los datos para pagar y las promos vigentes.
-        Cuando reciba tu pago, tus entradas se activan.</p>
+        Cuando reciba tu pago, <b>te llega otro mail con tus entradas</b> (con el QR para mostrar en la puerta).</p>
         ${boton('https://wa.me/' + intl + '?text=' + texto, 'Escribir por WhatsApp')}
         ${boton(SITIO + '/p/' + d.token, 'Ver mi pedido')}`;
     } else if (d.metodo_pago === 'transferencia') {
@@ -168,7 +168,9 @@ const TEXTOS = {
       cuerpo: `
         <p>¡Hola ${nombre(d.nombre)}!</p>
         <p>Recibimos ${que} para el <b>Festival de Solsticio</b> 🌿</p>
-        ${detalle(d)}
+        ${wa && d.metodo_pago === 'transferencia'
+          ? detalle(d).replace('<p><b>Total:', '<p><b>Precio de lista:') + '<p>💜 Si te corresponde una promo, el monto final te lo confirma por WhatsApp.</p>'
+          : detalle(d)}
         ${pago}
         <p>Gracias por acompañar a las marcas emprendedoras,<br>${FIRMA}</p>`,
       aviso: `Nuevo pedido ${d.codigo}: ${d.nombre} · ${pesos(d.total)} · ${d.metodo_pago}`,
@@ -206,7 +208,7 @@ const TEXTOS = {
       };
     }
     return {
-      asunto: `Confirmamos tu Bolsa Ritual · ${d.codigo} 🎁`,
+      asunto: `Confirmamos tu Bolsa Celestial · ${d.codigo} 🎁`,
       cuerpo: `
         <p>¡Hola ${nombre(d.nombre)}!</p>
         <p>Confirmamos el pago de tu <b>Bolsa Ritual</b>.</p>

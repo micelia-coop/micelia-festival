@@ -70,7 +70,8 @@ export default function MiPedido() {
           ))}
         </ul>
         {(p.descuento ?? 0) > 0 && <p className="flex justify-between py-1 text-exito"><span>🎁 Descuento con entrada {p.descuento_entrada}</span><span className="font-bold">− {pesos(p.descuento!)}</span></p>}
-        <p className="mt-2 flex justify-between border-t-2 border-bosque pt-2 text-lg font-bold"><span>Total</span><span>{pesos(p.total)}</span></p>
+        <p className="mt-2 flex justify-between border-t-2 border-bosque pt-2 text-lg font-bold"><span>{porWhatsapp && p.estado !== 'pagado' ? 'Precio de lista' : 'Total'}</span><span>{pesos(p.total)}</span></p>
+        {porWhatsapp && p.estado !== 'pagado' && <p className="mt-1 text-sm text-bosque/80">💜 Si te corresponde una promo, {p.pago.cobra ?? 'quien vende'} te confirma el monto final por WhatsApp.</p>}
         {p.tipo === 'bolsa' && (
           <div className="mt-3 space-y-1 text-sm">
             <p>📦 Retiro: <strong>{p.entrega === 'retiro_petruca' ? (config.bolsa.direccion_petruca ?? 'Local de Petruca') : 'El día del festival'}</strong></p>
@@ -84,7 +85,7 @@ export default function MiPedido() {
         <Card className="space-y-3">
           <h2 className="text-xl font-bold">💬 Coordiná el pago con {p.pago.cobra ?? 'quien vende'}</h2>
           <p>Tu reserva quedó guardada. Escribile por WhatsApp: te pasa los datos para pagar y te cuenta las promos vigentes.
-            Cuando reciba tu pago, tu entrada se activa y la ves en esta misma página.</p>
+            Cuando reciba tu pago, tu entrada se activa: te llega un mail con el QR y también la ves en esta misma página.</p>
           <a href={waVenta(p)} target="_blank" rel="noreferrer"
             className="block rounded-2xl bg-exito px-5 py-4 text-center text-lg font-bold text-white">Abrir WhatsApp con {p.pago.cobra ?? 'quien vende'}</a>
         </Card>
