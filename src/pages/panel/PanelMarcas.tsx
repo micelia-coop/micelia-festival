@@ -231,7 +231,7 @@ function EditorProducto({ p: inicial, slug, onCambio }: { p: Producto; slug: str
       <Textarea rows={2} placeholder="Descripción" value={p.descripcion ?? ''} onChange={(e) => set('descripcion', e.target.value)} />
       <div className="flex flex-wrap gap-x-4 gap-y-1">
         {chk('disp_previa', 'Antes')}{chk('disp_festival', 'En el festival')}{chk('disp_post', 'Después')}
-        {chk('agregable_a_bolsa', 'Extra de la Bolsa Ritual')}{chk('activo', 'Visible')}
+        {chk('agregable_a_bolsa', 'Extra de la Bolsa Celestial')}{chk('activo', 'Visible')}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {p.foto_path && <img src={urlPublica('productos', p.foto_path)} alt="" className="size-12 rounded-xl object-cover" />}

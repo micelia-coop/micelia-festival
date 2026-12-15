@@ -40,7 +40,7 @@ export default function Sorteo() {
       <p>Participan quienes <strong>ingresaron al festival</strong> (escaneadas en la puerta): <strong>{est?.participantes ?? '…'}</strong> personas.</p>
       {puede('admin') && (
         <Card className="space-y-3">
-          <Input placeholder="Premio (opcional), ej: Bolsa Ritual" value={premio} onChange={(e) => setPremio(e.target.value)} aria-label="Premio" />
+          <Input placeholder="Premio (opcional), ej: Bolsa Celestial" value={premio} onChange={(e) => setPremio(e.target.value)} aria-label="Premio" />
           <Button grande disabled={girando != null} onClick={sortear}>{girando != null ? 'Sorteando…' : 'Sortear'}</Button>
         </Card>
       )}

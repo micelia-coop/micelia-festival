@@ -48,7 +48,7 @@ export default function Pagos() {
       const links = det.entradas.map((e) => `• ${e.titular_nombre} (${e.tipo}): ${origen()}/e/${e.token}`).join('\n')
       return `¡Hola ${nom}! 🌿 Confirmamos tu pago para el ${config.festival.nombre}. ${det.entradas.length > 1 ? 'Estas son tus entradas' : 'Esta es tu entrada'}:\n${links}\n\nMostrá el QR en la puerta. ¡Nos vemos el 19/12!`
     }
-    return `¡Hola ${nom}! 🌿 Confirmamos el pago de tu Bolsa Ritual (pedido ${p.codigo}). Podés seguir tu pedido acá: ${origen()}/p/${p.token}`
+    return `¡Hola ${nom}! 🌿 Confirmamos el pago de tu Bolsa Celestial (pedido ${p.codigo}). Podés seguir tu pedido acá: ${origen()}/p/${p.token}`
   }
 
   async function validar(p: Pend) {

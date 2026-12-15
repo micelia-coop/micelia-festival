@@ -211,7 +211,7 @@ const TEXTOS = {
       asunto: `Confirmamos tu Bolsa Celestial · ${d.codigo} 🎁`,
       cuerpo: `
         <p>¡Hola ${nombre(d.nombre)}!</p>
-        <p>Confirmamos el pago de tu <b>Bolsa Ritual</b>.</p>
+        <p>Confirmamos el pago de tu <b>Bolsa Celestial</b>.</p>
         ${detalle(d)}
         <p>Retiro: <b>${d.entrega === 'retiro_petruca' ? 'en el local de Petruca (calle Espejo, Ciudad de Mendoza)' : 'el día del festival (19/12)'}</b>.
         Te avisamos cuando esté lista.</p>

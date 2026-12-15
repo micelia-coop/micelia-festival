@@ -10,7 +10,7 @@ const SECCIONES: { clave: string; titulo: string; campos: Campo[] }[] = [
   { clave: 'sitio', titulo: 'Sitio público: qué se ve', campos: [
     { k: 'teaser', label: 'Modo "Próximamente" en el inicio (solo fecha, contador y botón al desafío)', tipo: 'bool' },
     { k: 'mostrar_entradas', label: 'Mostrar Entradas', tipo: 'bool' },
-    { k: 'mostrar_bolsa', label: 'Mostrar Bolsa Ritual', tipo: 'bool' },
+    { k: 'mostrar_bolsa', label: 'Mostrar Bolsa Celestial', tipo: 'bool' },
     { k: 'mostrar_marcas', label: 'Mostrar las fichas de las marcas (dentro de "Marcas aliadas" y en /marcas)', tipo: 'bool' },
     { k: 'mostrar_propuesta', label: 'Mostrar "Marcas aliadas" (propuesta, niveles y formulario de postulación)', tipo: 'bool' },
     { k: 'mostrar_postulacion', label: 'Mostrar "Sumá tu marca" en el inicio completo', tipo: 'bool' },
@@ -26,7 +26,7 @@ const SECCIONES: { clave: string; titulo: string; campos: Campo[] }[] = [
   ] },
   { clave: 'ventas', titulo: 'Ventas', campos: [
     { k: 'entradas_abiertas', label: 'Venta de entradas abierta', tipo: 'bool' },
-    { k: 'bolsas_abiertas', label: 'Venta de Bolsa Ritual abierta', tipo: 'bool' },
+    { k: 'bolsas_abiertas', label: 'Venta de Bolsa Celestial abierta', tipo: 'bool' },
     { k: 'mercadopago', label: 'Ofrecer pago con Mercado Pago (además de transferencia)', tipo: 'bool' },
     { k: 'mensaje_cerrado', label: 'Mensaje cuando la venta está cerrada', tipo: 'largo' },
   ] },
@@ -49,7 +49,7 @@ const SECCIONES: { clave: string; titulo: string; campos: Campo[] }[] = [
     { k: 'canal_url', label: 'Botón después de inscribirse · link', hint: 'Ej: https://t.me/miceliacomunidad/85' },
   ] },
   { clave: 'bolsa', titulo: 'Página de la Bolsa', campos: [
-    { k: 'titulo', label: 'Título de la página', hint: 'Vacío = Bolsa Ritual' },
+    { k: 'titulo', label: 'Título de la página', hint: 'Vacío = Bolsa Celestial' },
     { k: 'bajada', label: 'Texto debajo del título', tipo: 'largo' },
     { k: 'direccion_petruca', label: 'Texto del punto de retiro en Petruca' },
     { k: 'descuento_entrada_pct', label: '% de descuento en la bolsa con entrada general o de la puerta', hint: 'Solo el número, ej: 10. Las entradas con código de comunidad tienen canje del 100%' },

@@ -48,7 +48,7 @@ export default function BolsaRitual() {
 
   if (!bolsas) return <Spinner />
   const bolsa = bolsas.find((b) => b.id === sel)
-  if (!bolsa) return <Alerta>La Bolsa Ritual llega muy pronto.</Alerta>
+  if (!bolsa) return <Alerta>La Bolsa Celestial llega muy pronto.</Alerta>
 
   const totalExtras = extras.reduce((s, e) => s + (cantExtra[e.id] ?? 0) * e.precio, 0)
   const beneficio = !desc?.ok ? 0 : desc.tipo === 'canje' ? Math.min(Number(desc.monto ?? 0), bolsa.precio_base) : Math.round(bolsa.precio_base * Number(desc.pct ?? 0) / 100)
@@ -93,7 +93,7 @@ export default function BolsaRitual() {
 
   return (
     <div className="space-y-6">
-      <Titulo acento="var(--color-amor)" bajada={config.bolsa.bajada ?? BAJADA_BOLSA}>{config.bolsa.titulo ?? 'Bolsa Ritual'}</Titulo>
+      <Titulo acento="var(--color-amor)" bajada={config.bolsa.bajada ?? BAJADA_BOLSA}>{config.bolsa.titulo ?? 'Bolsa Celestial'}</Titulo>
 
       {bolsas.length > 1 && (
         <div className="flex flex-wrap gap-2">

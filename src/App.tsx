@@ -59,7 +59,8 @@ export default function App() {
           <Route path="e/:token" element={<MiEntrada />} />
           <Route path="marcas" element={<Seccion flag="mostrar_marcas"><Marcas /></Seccion>} />
           <Route path="marcas/:slug" element={<Seccion flag="mostrar_marcas"><MarcaFicha /></Seccion>} />
-          <Route path="bolsa-ritual" element={<Seccion flag="mostrar_bolsa"><BolsaRitual /></Seccion>} />
+          <Route path="bolsa-celestial" element={<Seccion flag="mostrar_bolsa"><BolsaRitual /></Seccion>} />
+          <Route path="bolsa-ritual" element={<Navigate to="/bolsa-celestial" replace />} />
           <Route path="suma-tu-marca" element={<Seccion flag={['mostrar_postulacion', 'mostrar_propuesta']}><SumaTuMarca /></Seccion>} />
           <Route path="registro/:token" element={<Registro />} />
           <Route path="marcas-aliadas" element={<Seccion flag={['mostrar_propuesta', 'mostrar_marcas']}><Propuesta /></Seccion>} />

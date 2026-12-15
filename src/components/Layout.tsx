@@ -9,7 +9,7 @@ const NAV: { to: string; label: string; flag?: keyof Sitio }[] = [
   { to: '/desafio', label: 'Desafío 21 días' },
   { to: '/marcas-aliadas', label: 'Marcas aliadas', flag: 'mostrar_propuesta' },
   { to: '/entradas', label: 'Entradas', flag: 'mostrar_entradas' },
-  { to: '/bolsa-ritual', label: 'Bolsa Ritual', flag: 'mostrar_bolsa' },
+  { to: '/bolsa-celestial', label: 'Bolsa Celestial', flag: 'mostrar_bolsa' },
   { to: '/info', label: 'Info y FAQ', flag: 'mostrar_info' },
 ]
 
