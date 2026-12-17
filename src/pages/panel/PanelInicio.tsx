@@ -3,6 +3,7 @@ import { Alerta, Card, Spinner } from '../../components/ui'
 import { useAuth } from '../../lib/auth'
 import { pesos } from '../../lib/format'
 import { rpc } from '../../lib/supabase'
+import Listados from './Listados'
 
 type M = {
   inscriptas_desafio: number; pagos_por_revisar: number; pendientes: number; canjes: number; bolsas_pagadas: number; efectivo_puerta: number
@@ -59,6 +60,7 @@ export default function PanelInicio() {
             ))}
           </section>
           {m.efectivo_puerta > 0 && <Card><h2 className="font-bold">Efectivo cobrado en puerta</h2><p className="text-3xl font-bold">{pesos(m.efectivo_puerta)}</p></Card>}
+          {puede('admin') && <Listados />}
         </>
       )}
     </div>
