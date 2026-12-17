@@ -12,6 +12,12 @@ export default function Desafio() {
   const { config } = useConfig()
   const d = config.desafio
   const [dias, setDias] = useState<Dia[]>([])
+  // Videos bonus: un renglón por video, "Título | link" (o solo el link).
+  const bonus = (d.bonus ?? '').split('\n').map((l) => l.trim()).filter(Boolean).map((l, i) => {
+    const url = l.match(/https?:\/\/\S+/)?.[0]
+    const titulo = l.replace(url ?? '', '').replace(/[|·\-–:\s]+$/, '').trim()
+    return url ? { url, titulo: titulo || `Video bonus${i ? ' ' + (i + 1) : ''}` } : null
+  }).filter((b): b is { url: string; titulo: string } => !!b)
 
   useEffect(() => { rpc<Dia[]>('desafio_grilla').then(setDias).catch(() => {}) }, [])
   // Si llega desde el mail (#dias), vamos directo a la grilla de videos.
@@ -54,6 +60,17 @@ export default function Desafio() {
               </li>
             ))}
           </ol>
+          {bonus.length > 0 && (
+            <div className="mt-5 space-y-2">
+              <h3 className="text-xl font-bold">🎁 Bonus</h3>
+              {bonus.map((b, i) => (
+                <a key={i} href={b.url} target="_blank" rel="noreferrer"
+                  className="flex items-center justify-between gap-3 rounded-2xl bg-amor p-4 font-bold text-white">
+                  <span>{b.titulo}</span><span className="shrink-0 text-sm">▶ Ver</span>
+                </a>
+              ))}
+            </div>
+          )}
         </section>
       </div>
     </div>

@@ -47,6 +47,7 @@ const SECCIONES: { clave: string; titulo: string; campos: Campo[] }[] = [
     { k: 'consentimiento', label: 'Texto de consentimiento', tipo: 'largo' },
     { k: 'canal_texto', label: 'Botón después de inscribirse · texto', hint: 'Ej: Sumate al Canal de Respira y Transfórmate' },
     { k: 'canal_url', label: 'Botón después de inscribirse · link', hint: 'Ej: https://t.me/miceliacomunidad/85' },
+    { k: 'bonus', label: '🎁 Videos bonus', tipo: 'largo', hint: 'Un video por renglón: Título | link de YouTube. Ej: Meditación de solsticio | https://youtu.be/xxxx. Aparecen debajo de los 21 días' },
   ] },
   { clave: 'bolsa', titulo: 'Página de la Bolsa', campos: [
     { k: 'titulo', label: 'Título de la página', hint: 'Vacío = Bolsa Celestial' },

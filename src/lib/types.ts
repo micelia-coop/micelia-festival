@@ -5,7 +5,7 @@ export type Festival = {
 }
 export type Pago = { billetera?: string | null; alias?: string | null; cvu?: string | null; titular?: string | null; cobra?: string | null; whatsapp?: string | null }
 export type Ventas = { entradas_abiertas?: boolean; bolsas_abiertas?: boolean; mensaje_cerrado?: string; mercadopago?: boolean }
-export type DesafioCfg = { titulo?: string; bajada?: string; gestiona?: string; consentimiento?: string; canal_url?: string; canal_texto?: string; instagram_respira?: string }
+export type DesafioCfg = { titulo?: string; bajada?: string; gestiona?: string; consentimiento?: string; canal_url?: string; canal_texto?: string; instagram_respira?: string; bonus?: string }
 export type Faq = { p: string; r: string }[]
 export type Sitio = {
   teaser: boolean
