@@ -1,3 +1,4 @@
+import { propuestaCompleta } from '../../lib/propuesta'
 import { Link } from 'react-router-dom'
 import Avisos from '../../components/Avisos'
 import { BotonRed, IconoInstagram, IconoTelegram, urlInstagram } from '../../components/Iconos'
