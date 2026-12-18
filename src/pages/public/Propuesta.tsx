@@ -21,6 +21,23 @@ export default function Propuesta() {
   const t = propuestaCompleta(config.propuesta)
   const ig = urlInstagram(config.festival.instagram_url)
   const tg = config.festival.telegram_url || 'https://t.me/miceliacomunidad'
+  // Convocatoria cerrada: solo las marcas aliadas.
+  if (t.convocatoria === 'cerrada') return (
+    <div className="space-y-10">
+      <section className="-mx-4 -mt-6 bg-bosque px-4 py-12 text-center text-crema sm:rounded-b-[2.5rem]">
+        <div className="mx-auto max-w-2xl space-y-4">
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-tierra">{t.kicker}</p>
+          <h1 className="text-4xl font-bold sm:text-5xl">{t.marcas_titulo}</h1>
+          {t.cerrada_texto && <p className="whitespace-pre-line text-lg text-crema/90"><Rico t={t.cerrada_texto} /></p>}
+        </div>
+      </section>
+      <Marcas embebido />
+      <div className="flex justify-center gap-3">
+        {ig && <BotonRed href={ig} etiqueta="Instagram de Micelia"><IconoInstagram /></BotonRed>}
+        <BotonRed href={tg} etiqueta="Telegram de Micelia"><IconoTelegram /></BotonRed>
+      </div>
+    </div>
+  )
   return (
     <div className="space-y-10">
       <section className="-mx-4 -mt-6 bg-bosque px-4 py-12 text-center text-crema sm:rounded-b-[2.5rem]">

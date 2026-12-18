@@ -57,7 +57,7 @@ function Teaser() {
           </div>
           {t.mostrar_propuesta && (
             <Link to="/marcas-aliadas" className="inline-block font-semibold text-tierra underline decoration-2 underline-offset-4">
-              ¿Tenés una marca o proyecto? Sumate como marca aliada →
+              {propuestaCompleta(config.propuesta).convocatoria === 'cerrada' ? 'Conocé nuestras marcas aliadas →' : '¿Tenés una marca o proyecto? Sumate como marca aliada →'}
             </Link>
           )}
           <div className="flex items-center justify-center gap-3 pt-2">

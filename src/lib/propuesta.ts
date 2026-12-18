@@ -11,6 +11,8 @@ export type PropuestaTxt = {
   mensaje_invitacion: string
   pago_alias: string; pago_plazo: string; pago_texto: string
   acuerdo: string
+  /** 'cerrada' = la página muestra solo las marcas (sin la propuesta ni el botón de postularse). */
+  convocatoria: 'abierta' | 'cerrada'; cerrada_texto: string
 }
 
 export const PROPUESTA_DEFAULT: PropuestaTxt = {
@@ -46,6 +48,8 @@ export const PROPUESTA_DEFAULT: PropuestaTxt = {
   pago_alias: 'miceliacoop.mp',
   pago_plazo: '24 hs',
   pago_texto: 'En el concepto de la transferencia poné el nombre de tu marca. Después mandanos el comprobante respondiendo el mail de confirmación.',
+  convocatoria: 'cerrada',
+  cerrada_texto: 'Estas son las marcas que nos acompañan en el Festival de Solsticio. ¡Gracias por tejer esta red micelar con nosotras! 🌿',
   acuerdo: 'Compartí tu código de descuento {codigo} en tus redes y con tu comunidad. Es lo que más nos ayuda a que el festival llegue a más gente.\nAceptá las etiquetas y colaboraciones que te enviemos, y difundí las historias donde te etiquetemos.\nLas entradas con tu código se pueden vender hasta el viernes 18/12.',
   mensaje_invitacion: 'Hola {nombre}. Con Micelia, una cooperativa de trabajo de mujeres, estamos armando el Festival de Solsticio el sábado 19/12 en una casona con parque en Guaymallén. Va a ser un día de arte, música, juegos, magia, comiditas ricas y marcas con sentido, con yoga y cierre consciente de solsticio por la mañana, y el festival con cierre artístico por la tarde.\n\nNos encantaría que {proyecto} sea parte como sponsor. Acá te cuento qué recibe tu comunidad y cómo sumarte, con los niveles Semilla, Raíz y Copa: {link}\n\n¿Te parece que lo conversemos esta semana?',
 }

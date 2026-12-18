@@ -412,6 +412,16 @@ function EditorPropuesta() {
       <summary className="cursor-pointer text-lg font-bold">✏️ Textos de la propuesta (página "Marcas aliadas")</summary>
       <div className="mt-4 space-y-5">
         <a href="/marcas-aliadas" target="_blank" rel="noreferrer" className="text-sm font-bold underline">Ver la página ↗</a>
+        <fieldset className="space-y-3 rounded-2xl bg-fondo p-4">
+          <legend className="px-1 font-bold">Estado de la convocatoria</legend>
+          <label className="flex items-center gap-2 font-bold">
+            <input type="checkbox" className="size-5 accent-bosque" checked={t.convocatoria === 'cerrada'}
+              onChange={(e) => setT((x) => ({ ...x, convocatoria: e.target.checked ? 'cerrada' : 'abierta' }))} />
+            Convocatoria cerrada: la página muestra solo las marcas aliadas
+          </label>
+          <Field label="Texto debajo del título (con la convocatoria cerrada)">
+            <Textarea rows={2} value={t.cerrada_texto} onChange={(e) => set('cerrada_texto', e.target.value)} /></Field>
+        </fieldset>
         {CAMPOS_P.map((g) => (
           <fieldset key={g.titulo} className="space-y-3 rounded-2xl bg-fondo p-4">
             <legend className="px-1 font-bold">{g.titulo}</legend>
