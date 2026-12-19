@@ -4,6 +4,7 @@ import { Button, Card } from '../../components/ui'
 import { hora, pesos } from '../../lib/format'
 import { pctDescuentoBolsa, useConfig } from '../../lib/config'
 import { rpc, supabase } from '../../lib/supabase'
+import VentaPuerta from './VentaPuerta'
 
 type Res = {
   resultado: 'ok' | 'ya_ingreso' | 'no_valida' | 'temprano' | 'disponible' | 'marcado' | 'usado' | 'no_aplica'
@@ -17,7 +18,7 @@ const COLOR: Record<Res['resultado'], string> = {
 }
 
 export default function Puerta() {
-  const [modo, setModo] = useState<'ingreso' | 'bolsa'>('ingreso')
+  const [modo, setModo] = useState<'ingreso' | 'venta' | 'bolsa'>('ingreso')
   const { config } = useConfig()
   const pctTaquilla = pctDescuentoBolsa(config)
   const [res, setRes] = useState<Res | null>(null)
@@ -54,15 +55,17 @@ export default function Puerta() {
 
   return (
     <div className="mx-auto max-w-md space-y-4">
-      <div className="grid grid-cols-2 gap-2 rounded-2xl bg-secundario/50 p-1" role="tablist">
-        {([['ingreso', '🚪 Ingreso'], ['bolsa', '🎁 Descuento Bolsa']] as const).map(([m, t]) => (
+      <div className="grid grid-cols-3 gap-2 rounded-2xl bg-secundario/50 p-1" role="tablist">
+        {([['ingreso', '🚪 Ingreso'], ['venta', '🎟️ Vender'], ['bolsa', '🎁 Bolsa']] as const).map(([m, t]) => (
           <button key={m} role="tab" aria-selected={modo === m} onClick={() => { setModo(m); setRes(null) }}
             className={`rounded-xl py-3 font-bold ${modo === m ? 'bg-bosque text-white' : ''}`}>{t}</button>
         ))}
       </div>
       {modo === 'ingreso' && adentro != null && <p className="text-center font-bold">Ingresaron: {adentro}</p>}
 
-      {res && (
+      {modo === 'venta' && <VentaPuerta onVendida={contar} />}
+
+      {modo !== 'venta' && res && (
         <div className="space-y-3 rounded-3xl p-6 text-center text-white" style={{ background: COLOR[res.resultado] }} role="status" aria-live="assertive">
           <p className="text-3xl font-bold">{titulo(res)}</p>
           {res.titular && <p className="text-xl">{res.titular}</p>}
@@ -88,7 +91,7 @@ export default function Puerta() {
       )}
       {error && <p className="rounded-2xl bg-error px-4 py-3 font-bold text-white">{error}</p>}
 
-      <Card><Escaner onLeer={(t) => leer(t)} ocupado={ocupado} /></Card>
+      {modo !== 'venta' && <Card><Escaner onLeer={(t) => leer(t)} ocupado={ocupado} /></Card>}
       {modo === 'bolsa' && pctTaquilla && bolsas.length > 0 && (
         <Card className="space-y-1 text-sm">
           <p className="font-bold">🎟️ Entrada comprada en la puerta (sin QR): {pctTaquilla}% de descuento</p>
@@ -96,7 +99,7 @@ export default function Puerta() {
         </Card>
       )}
       <p className="text-center text-sm text-bosque/70">
-        {modo === 'ingreso' ? 'La entrada de la mañana entra a la mañana y a la tarde. La de la tarde, desde su horario.' : 'Solo la entrada de la tarde tiene descuento en la bolsa. Se usa una sola vez.'}
+        {modo === 'venta' ? 'La venta queda pagada y como ingresada, con su número de sorteo. No manda mail.' : modo === 'ingreso' ? 'La entrada de la mañana entra a la mañana y a la tarde. La de la tarde, desde su horario.' : 'Solo la entrada de la tarde tiene descuento en la bolsa. Se usa una sola vez.'}
       </p>
     </div>
   )
