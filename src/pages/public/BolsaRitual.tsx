@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { DatosComprador, irAMercadoPago, MetodoPago, type Metodo } from '../../components/Checkout'
 import { Alerta, Button, Card, Input, Spinner, Titulo } from '../../components/ui'
-import { pctDescuentoBolsa, useConfig } from '../../lib/config'
+import { useConfig } from '../../lib/config'
 import { pesos } from '../../lib/format'
 import { rpc, supabase, urlPublica } from '../../lib/supabase'
 
@@ -29,7 +29,6 @@ export default function BolsaRitual() {
   const [error, setError] = useState('')
   const [codigo, setCodigo] = useState('')
   const [desc, setDesc] = useState<{ ok: boolean; tipo?: 'canje' | 'pct'; pct?: number; monto?: number; mensaje: string } | null>(null)
-  const pctConfig = pctDescuentoBolsa(config)
   const abiertas = config.ventas.bolsas_abiertas === true
 
   useEffect(() => {
@@ -56,7 +55,10 @@ export default function BolsaRitual() {
   const total = cantBolsa * bolsa.precio_base + totalExtras - descuento
   async function aplicarCodigo() {
     if (!codigo.trim()) return
-    try { setDesc(await rpc<{ ok: boolean; tipo?: 'canje' | 'pct'; pct?: number; monto?: number; mensaje: string }>('verificar_codigo_descuento', { p_codigo: codigo.trim() })) }
+    try {
+      const r = await rpc<NonNullable<typeof desc>>('verificar_codigo_descuento', { p_codigo: codigo.trim() })
+      setDesc(!r.ok && r.mensaje.startsWith('No encontramos') ? { ...r, mensaje: 'No encontramos ese código. Revisalo y probá de nuevo.' } : r)
+    }
     catch (e) { setDesc({ ok: false, mensaje: (e as Error).message }) }
   }
   const setExtra = (id: string, d: number) => setCantExtra((c) => ({ ...c, [id]: Math.max(0, Math.min(20, (c[id] ?? 0) + d)) }))
@@ -149,25 +151,23 @@ export default function BolsaRitual() {
         {abiertas && (
           <Card className="h-fit space-y-4 md:sticky md:top-24">
             <fieldset className="space-y-2">
-              <legend className="mb-1 text-sm font-bold">¿Dónde la retirás?</legend>
-              {([['retiro_petruca', config.bolsa.direccion_petruca ?? 'Local de Petruca · calle Espejo, Ciudad de Mendoza'], ['retiro_festival', 'El día del festival (19/12)']] as const).map(([v, t]) => (
+              <legend className="mb-1 text-sm font-bold">¿Cómo la recibís?</legend>
+              {([['retiro_petruca', config.bolsa.direccion_petruca ?? 'Local de Petruca · calle Espejo, Ciudad de Mendoza', 'Retiro en el local'], ['retiro_festival', 'Coordinar particular', 'Te escribimos por WhatsApp para acordar la entrega']] as const).map(([v, t, ayuda]) => (
                 <label key={v} className={`flex cursor-pointer gap-3 rounded-2xl p-3 ring-2 ${entrega === v ? 'bg-secundario/40 ring-bosque' : 'ring-secundario'}`}>
                   <input type="radio" name="entrega" checked={entrega === v} onChange={() => setEntrega(v)} className="mt-1 size-5 accent-bosque" />
-                  <span className="font-semibold">{t}</span>
+                  <span><span className="block font-semibold">{t}</span><span className="block text-xs text-bosque/70">{ayuda}</span></span>
                 </label>
               ))}
             </fieldset>
             {(
               <div className="space-y-2 rounded-2xl bg-amor/10 p-3">
-                <p className="text-sm font-bold">🎁 ¿Tenés entrada del festival? Usá su beneficio</p>
-                <p className="text-xs">Si la compraste con código de comunidad, su valor es <strong>100% canjeable</strong> en la bolsa.{pctConfig ? <> Si no, tenés <strong>{pctConfig}% de descuento</strong>.</> : null}</p>
+                <p className="text-sm font-bold">🎁 ¿Tenés un código?</p>
                 <div className="flex gap-2">
-                  <Input placeholder="MIC-XXXX" value={codigo} autoCapitalize="characters"
-                    onChange={(e) => { setCodigo(e.target.value.toUpperCase()); setDesc(null) }} aria-label="Código de tu entrada" />
+                  <Input placeholder="Código (opcional)" value={codigo} autoCapitalize="characters"
+                    onChange={(e) => { setCodigo(e.target.value.toUpperCase()); setDesc(null) }} aria-label="Código" />
                   <Button type="button" variante="suave" onClick={aplicarCodigo}>Aplicar</Button>
                 </div>
                 {desc && <p className={`text-sm font-bold ${desc.ok ? 'text-exito' : 'text-error'}`}>{desc.mensaje}</p>}
-                <p className="text-xs text-bosque/70">Es el código que aparece debajo del QR de tu entrada.</p>
               </div>
             )}
             <DatosComprador />
@@ -175,7 +175,7 @@ export default function BolsaRitual() {
             <div className="space-y-1 border-t border-secundario pt-3 text-sm">
               <p className="flex justify-between"><span>{cantBolsa} × {bolsa.nombre}</span><span>{pesos(cantBolsa * bolsa.precio_base)}</span></p>
               {totalExtras > 0 && <p className="flex justify-between"><span>Extras</span><span>{pesos(totalExtras)}</span></p>}
-              {descuento > 0 && <p className="flex justify-between font-bold text-exito"><span>{desc?.tipo === 'canje' ? 'Canje de tu entrada' : 'Descuento con entrada'}</span><span>− {pesos(descuento)}</span></p>}
+              {descuento > 0 && <p className="flex justify-between font-bold text-exito"><span>{desc?.tipo === 'canje' ? 'Canje de tu entrada' : 'Descuento con código'}</span><span>− {pesos(descuento)}</span></p>}
               <p className="flex items-baseline justify-between pt-1"><span className="text-base font-bold">Total</span><span className="font-display text-3xl font-bold">{pesos(total)}</span></p>
             </div>
             {error && <Alerta tipo="error">{error}</Alerta>}

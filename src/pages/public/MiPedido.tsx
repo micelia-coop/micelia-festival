@@ -5,6 +5,7 @@ import EstadoPedido from '../../components/EstadoPedido'
 import PagoTransferencia from '../../components/PagoTransferencia'
 import { Alerta, Button, Card, LinkButton, Spinner } from '../../components/ui'
 import { useConfig } from '../../lib/config'
+import { eraRetiroFestival } from '../../lib/entrega'
 import { fechaHora, pesos } from '../../lib/format'
 import { rpc } from '../../lib/supabase'
 import type { PedidoPublico } from '../../lib/types'
@@ -74,7 +75,9 @@ export default function MiPedido() {
         {porWhatsapp && p.estado !== 'pagado' && <p className="mt-1 text-sm text-bosque/80">💜 Si te corresponde una promo, {p.pago.cobra ?? 'quien vende'} te confirma el monto final por WhatsApp.</p>}
         {p.tipo === 'bolsa' && (
           <div className="mt-3 space-y-1 text-sm">
-            <p>📦 Retiro: <strong>{p.entrega === 'retiro_petruca' ? (config.bolsa.direccion_petruca ?? 'Local de Petruca') : 'El día del festival'}</strong></p>
+            <p>📦 {p.entrega === 'retiro_petruca' ? <>Retiro: <strong>{config.bolsa.direccion_petruca ?? 'Local de Petruca'}</strong></>
+              : eraRetiroFestival(p.entrega, p.created_at) ? <>Retiro: <strong>El día del festival</strong></>
+              : <>Entrega: <strong>a coordinar por WhatsApp</strong></>}</p>
             {p.es_regalo && <p>🎁 Para regalar{p.regalo_para ? ` a ${p.regalo_para}` : ''}</p>}
             {p.entregado && <p className="font-bold text-exito">✓ Ya fue entregada</p>}
           </div>
