@@ -213,8 +213,7 @@ const TEXTOS = {
         <p>¡Hola ${nombre(d.nombre)}!</p>
         <p>Confirmamos el pago de tu <b>Bolsa Celestial</b>.</p>
         ${detalle(d)}
-        <p>Retiro: <b>${d.entrega === 'retiro_petruca' ? 'en el local de Petruca (calle Espejo, Ciudad de Mendoza)' : 'el día del festival (19/12)'}</b>.
-        Te avisamos cuando esté lista.</p>
+        <p>${d.entrega === 'retiro_petruca' ? 'Retiro: <b>en el local de Petruca (calle Espejo, Ciudad de Mendoza)</b>. Te avisamos cuando esté lista.' : 'Entrega: <b>a coordinar</b>. Te escribimos por WhatsApp para acordarla.'}</p>
         ${boton(SITIO + '/p/' + d.token, 'Ver mi pedido')}
         <p>Gracias por regalar consciente 🌿<br>${FIRMA}</p>`,
     };

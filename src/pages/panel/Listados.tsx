@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Alerta, Button, Card, Input, Select, Spinner } from '../../components/ui'
+import { eraRetiroFestival } from '../../lib/entrega'
 import { fechaHora, pesos } from '../../lib/format'
 import { rpc } from '../../lib/supabase'
 
@@ -111,7 +112,7 @@ export default function Listados() {
                   <td className={td}>{b.detalle}</td>
                   <td className={`${td} whitespace-nowrap`}>{pesos(b.total)}</td>
                   <td className={td}>{ESTADO[b.estado] ?? b.estado}<br /><span className="text-xs text-bosque/70">{METODO[b.metodo] ?? b.metodo}</span></td>
-                  <td className={td}>{b.entrega === 'retiro_petruca' ? 'Petruca' : b.entrega === 'retiro_festival' ? 'Festival' : '—'}</td>
+                  <td className={td}>{b.entrega === 'retiro_petruca' ? 'Petruca' : b.entrega !== 'retiro_festival' ? '—' : eraRetiroFestival(b.entrega, b.fecha) ? 'Festival' : 'Coordinar'}</td>
                   <td className={td}>{b.entregado ? '✅' : '—'}</td>
                   <td className={td}>{b.pedido}<br /><span className="text-xs text-bosque/70">{fechaHora(b.fecha)}</span></td>
                 </tr>

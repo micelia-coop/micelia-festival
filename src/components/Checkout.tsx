@@ -1,13 +1,13 @@
 import { Field, Input } from './ui'
 
-export function DatosComprador() {
+export function DatosComprador({ bolsa }: { bolsa?: boolean }) {
   return (
     <div className="space-y-3">
       <Field label="Tu nombre y apellido"><Input name="nombre" required autoComplete="name" /></Field>
-      <Field label="WhatsApp" hint="Te mandamos tu entrada o tu pedido por acá. Con código de área.">
+      <Field label="WhatsApp" hint={`Te mandamos ${bolsa ? 'novedades de tu pedido' : 'tu entrada o tu pedido'} por acá. Con código de área.`}>
         <Input name="whatsapp" type="tel" required autoComplete="tel" placeholder="261 555 1234" />
       </Field>
-      <Field label="Email" hint="Te mandamos la confirmación y tu entrada por mail"><Input name="email" type="email" required autoComplete="email" /></Field>
+      <Field label="Email" hint={bolsa ? 'Te mandamos la confirmación por mail' : 'Te mandamos la confirmación y tu entrada por mail'}><Input name="email" type="email" required autoComplete="email" /></Field>
       <Field label="Usuario de Instagram (opcional)"><Input name="instagram" placeholder="@tuusuario" autoCapitalize="none" autoCorrect="off" /></Field>
     </div>
   )
