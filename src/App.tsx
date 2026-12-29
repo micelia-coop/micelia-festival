@@ -19,6 +19,8 @@ const Info = lazy(() => import('./pages/public/Info'))
 const Registro = lazy(() => import('./pages/public/Registro'))
 const Propuesta = lazy(() => import('./pages/public/Propuesta'))
 const PostularNivel = lazy(() => import('./pages/public/PostularNivel'))
+const UniversaClub = lazy(() => import('./pages/public/UniversaClub'))
+const ReservaClub = lazy(() => import('./pages/public/ReservaClub'))
 const NoEncontrado = lazy(() => import('./pages/public/NoEncontrado'))
 const Panel = lazy(() => import('./pages/panel/Panel'))
 
@@ -67,6 +69,9 @@ export default function App() {
           <Route path="propuesta" element={<Navigate to="/marcas-aliadas" replace />} />
           <Route path="postular/:nivel" element={<PostularNivel />} />
           <Route path="info" element={<Seccion flag="mostrar_info"><Info /></Seccion>} />
+          <Route path="universa-club" element={<Seccion flag="mostrar_club"><UniversaClub /></Seccion>} />
+          {/* Sin Seccion: quien ya reservó entra aunque la página se oculte. */}
+          <Route path="universa-club/reserva/:token" element={<ReservaClub />} />
           <Route path="*" element={<NoEncontrado />} />
         </Route>
         <Route path="panel/*" element={<Panel />} />

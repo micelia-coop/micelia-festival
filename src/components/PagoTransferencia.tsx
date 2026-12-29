@@ -19,8 +19,10 @@ function Copiable({ etiqueta, valor }: { etiqueta: string; valor?: string | null
   )
 }
 
-export default function PagoTransferencia({ token, codigo, total, pago, yaSubido, onSubido }:
-  { token: string; codigo: string; total: number; pago: Pago; yaSubido: boolean; onSubido: () => void }) {
+export default function PagoTransferencia({ token, codigo, total, pago, yaSubido, onSubido, funcionRegistro = 'registrar_comprobante' }:
+  { token: string; codigo: string; total: number; pago: Pago; yaSubido: boolean; onSubido: () => void
+    /** Función de la base que registra el comprobante (las reservas del club usan la suya). */
+    funcionRegistro?: string }) {
   const [subiendo, setSubiendo] = useState(false)
   const [error, setError] = useState('')
 
@@ -33,7 +35,7 @@ export default function PagoTransferencia({ token, codigo, total, pago, yaSubido
     const path = `${token}/${Date.now()}.${ext}`
     const { error: upErr } = await supabase.storage.from('comprobantes').upload(path, file, { contentType: file.type || undefined })
     if (upErr) { setError('No pudimos subir el archivo. Probá con una captura de pantalla (JPG o PNG).'); setSubiendo(false); return }
-    try { await rpc('registrar_comprobante', { p_token: token, p_path: path }); onSubido() }
+    try { await rpc(funcionRegistro, { p_token: token, p_path: path }); onSubido() }
     catch (err) { setError((err as Error).message) }
     setSubiendo(false)
   }

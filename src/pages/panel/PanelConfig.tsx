@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent } from 'react'
 import { Alerta, Button, Card, Field, Input, Textarea } from '../../components/ui'
 import { useConfig } from '../../lib/config'
+import { clubCompleto } from '../../lib/club'
 import { COLORES, LINKS, recorrido, type Tarjeta } from '../../lib/recorrido'
 import { supabase, urlPublica } from '../../lib/supabase'
 
@@ -14,6 +15,7 @@ const SECCIONES: { clave: string; titulo: string; campos: Campo[] }[] = [
     { k: 'mostrar_marcas', label: 'Mostrar las fichas de las marcas (dentro de "Marcas aliadas" y en /marcas)', tipo: 'bool' },
     { k: 'mostrar_propuesta', label: 'Mostrar "Marcas aliadas" (propuesta, niveles y formulario de postulación)', tipo: 'bool' },
     { k: 'mostrar_postulacion', label: 'Mostrar "Sumá tu marca" en el inicio completo', tipo: 'bool' },
+    { k: 'mostrar_club', label: 'Mostrar Universa Club (página y link en el menú)', tipo: 'bool' },
     { k: 'mostrar_info', label: 'Mostrar Info y FAQ', tipo: 'bool' },
     { k: 'mostrar_recorrido', label: 'Mostrar "El recorrido" en el inicio completo', tipo: 'bool' },
     { k: 'teaser_kicker', label: 'Próximamente · línea de arriba' }, { k: 'teaser_titulo', label: 'Próximamente · título grande' },
@@ -55,6 +57,19 @@ const SECCIONES: { clave: string; titulo: string; campos: Campo[] }[] = [
     { k: 'direccion_petruca', label: 'Texto del punto de retiro en Petruca' },
     { k: 'descuento_entrada_pct', label: '% de descuento en la bolsa con entrada general o de la puerta', hint: 'Solo el número, ej: 10. Las entradas con código de comunidad tienen canje del 100%' },
   ] },
+  { clave: 'club', titulo: 'Universa Club', campos: [
+    { k: 'reservas_abiertas', label: 'Reservas abiertas (hace falta el alias de abajo)', tipo: 'bool' },
+    { k: 'precio', label: 'Valor de la reserva', hint: 'En pesos, ej: 8888. Cambia solo las reservas nuevas' },
+    { k: 'alias', label: 'Alias donde se cobra', hint: 'La cuenta del club. No se usa la del festival' },
+    { k: 'cvu', label: 'CVU (opcional)' }, { k: 'titular', label: 'Titular' }, { k: 'billetera', label: 'Billetera / banco' },
+    { k: 'titulo', label: 'Título' }, { k: 'bajada', label: 'Bajada' },
+    { k: 'que_hacemos', label: 'Qué hacemos', tipo: 'largo' }, { k: 'por_que', label: 'Por qué lo hacemos', tipo: 'largo' },
+    { k: 'que_es', label: 'Qué es Universa Club', tipo: 'largo' }, { k: 'por_que_te_invitamos', label: 'Por qué te invitamos', tipo: 'largo' },
+    { k: 'texto_reserva', label: 'Condiciones · qué pasa con el valor de la reserva', tipo: 'largo' },
+    { k: 'texto_devolucion', label: 'Condiciones · devolución', tipo: 'largo' },
+    { k: 'boton', label: 'Texto del botón' },
+    { k: 'texto_consentimiento', label: 'Texto de la casilla de aceptación', tipo: 'largo', hint: 'Si dejás un texto vacío, vuelve el original' },
+  ] },
   { clave: 'canje', titulo: 'Franja de canje (día del festival)', campos: [
     { k: 'fecha', label: 'Fecha', tipo: 'fecha' }, { k: 'desde', label: 'Desde (HH:MM)' }, { k: 'hasta', label: 'Hasta (HH:MM)' },
   ] },
@@ -65,7 +80,7 @@ export default function PanelConfig() {
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold">Configuración</h1>
-      {SECCIONES.map((s) => <SeccionCfg key={s.clave} {...s} valor={(config as unknown as Record<string, Record<string, unknown>>)[s.clave] ?? {}} onGuardado={recargar} />)}
+      {SECCIONES.map((s) => <SeccionCfg key={s.clave} {...s} valor={s.clave === 'club' ? clubCompleto(config.club) : (config as unknown as Record<string, Record<string, unknown>>)[s.clave] ?? {}} onGuardado={recargar} />)}
       <TiposEntrada />
       <Card><h2 className="text-xl font-bold">Bolsas</h2><p className="mt-1">La bolsa, lo que trae, los adicionales y las fotos ahora se editan en la pestaña <strong>Bolsa</strong> del panel.</p></Card>
       <RecorridoEditor valor={config.recorrido} onGuardado={recargar} />

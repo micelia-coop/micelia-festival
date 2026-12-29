@@ -19,6 +19,13 @@ const PREVIAS: { ruta: string; titulo: string; descripcion: string; imagen: stri
     imagen: 'og-bolsa.jpg',
     alt: 'Bolsa Celestial de Micelia Cooperativa',
   },
+  {
+    ruta: 'universa-club',
+    titulo: 'Universa Club · Micelia Cooperativa',
+    descripcion: 'Crecer en red, mes a mes. Reservá tu lugar en el club de Micelia.',
+    imagen: 'og-universa.jpg',
+    alt: 'Universa Club, el club de Micelia Cooperativa',
+  },
 ]
 
 function previasParaCompartir(): Plugin {
