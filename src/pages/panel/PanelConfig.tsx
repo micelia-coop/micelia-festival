@@ -2,29 +2,29 @@ import { useEffect, useState, type ChangeEvent } from 'react'
 import { Alerta, Button, Card, Field, Input, Textarea } from '../../components/ui'
 import { useConfig } from '../../lib/config'
 import { clubCompleto } from '../../lib/club'
-import { COLORES, LINKS, recorrido, type Tarjeta } from '../../lib/recorrido'
+import { inicioCompleto } from '../../lib/inicio'
 import { supabase, urlPublica } from '../../lib/supabase'
 
 type Campo = { k: string; label: string; tipo?: 'texto' | 'largo' | 'bool' | 'fecha' | 'fechahora' | 'imagen'; hint?: string }
 
 const SECCIONES: { clave: string; titulo: string; campos: Campo[] }[] = [
   { clave: 'sitio', titulo: 'Sitio público: qué se ve', campos: [
-    { k: 'teaser', label: 'Modo "Próximamente" en el inicio (solo fecha, contador y botón al desafío)', tipo: 'bool' },
     { k: 'mostrar_entradas', label: 'Mostrar Entradas', tipo: 'bool' },
     { k: 'mostrar_bolsa', label: 'Mostrar Bolsa Celestial', tipo: 'bool' },
     { k: 'mostrar_marcas', label: 'Mostrar las fichas de las marcas (dentro de "Marcas aliadas" y en /marcas)', tipo: 'bool' },
     { k: 'mostrar_propuesta', label: 'Mostrar "Marcas aliadas" (propuesta, niveles y formulario de postulación)', tipo: 'bool' },
-    { k: 'mostrar_postulacion', label: 'Mostrar "Sumá tu marca" en el inicio completo', tipo: 'bool' },
+    { k: 'mostrar_postulacion', label: 'Permitir entrar a "Sumá tu marca" (/suma-tu-marca)', tipo: 'bool' },
     { k: 'mostrar_club', label: 'Mostrar Universa Club (página y link en el menú)', tipo: 'bool' },
     { k: 'mostrar_info', label: 'Mostrar Info y FAQ', tipo: 'bool' },
-    { k: 'mostrar_recorrido', label: 'Mostrar "El recorrido" en el inicio completo', tipo: 'bool' },
-    { k: 'teaser_kicker', label: 'Próximamente · línea de arriba' }, { k: 'teaser_titulo', label: 'Próximamente · título grande' },
-    { k: 'teaser_bajada', label: 'Próximamente · bajada' }, { k: 'teaser_fecha_label', label: 'Próximamente · texto sobre la fecha' },
-    { k: 'teaser_fecha', label: 'Próximamente · fecha' },
-    { k: 'cuenta_hasta', label: 'Cuenta regresiva hasta', tipo: 'fechahora', hint: 'Hora de Mendoza' },
-    { k: 'teaser_img_movil', label: 'Imagen del banner del inicio · celular', tipo: 'imagen', hint: 'Vertical, 1080 × 1800 px, JPG o WebP de menos de 500 KB' },
-    { k: 'teaser_img_desktop', label: 'Imagen del banner del inicio · computadora', tipo: 'imagen', hint: 'Horizontal, 1920 × 1080 px, JPG o WebP de menos de 500 KB' },
-    { k: 'teaser_velo', label: 'Velo verde sobre la imagen (para que se lean los textos)', tipo: 'bool' },
+  ] },
+  { clave: 'inicio', titulo: 'Inicio: textos sobre Micelia', campos: [
+    { k: 'titulo', label: 'Título grande' }, { k: 'bajada', label: 'Bajada', tipo: 'largo' },
+    { k: 'quienes_titulo', label: 'Quiénes somos · título' }, { k: 'quienes', label: 'Quiénes somos · texto', tipo: 'largo' },
+    { k: 'frases', label: 'Frases destacadas', tipo: 'largo', hint: 'Una por renglón' },
+    { k: 'principios_titulo', label: 'Principios · título' },
+    { k: 'principios', label: 'Principios', tipo: 'largo', hint: 'Uno por renglón: Nombre | descripción' },
+    { k: 'proyectos_titulo', label: 'Tarjetas de proyectos · título', hint: 'Las tarjetas salen solas según lo que esté visible en "Sitio público"' },
+    { k: 'sumate_titulo', label: 'Cierre · título' }, { k: 'sumate_texto', label: 'Cierre · texto', tipo: 'largo', hint: 'Si dejás un texto vacío, vuelve el original' },
   ] },
   { clave: 'ventas', titulo: 'Ventas', campos: [
     { k: 'entradas_abiertas', label: 'Venta de entradas abierta', tipo: 'bool' },
@@ -80,10 +80,9 @@ export default function PanelConfig() {
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold">Configuración</h1>
-      {SECCIONES.map((s) => <SeccionCfg key={s.clave} {...s} valor={s.clave === 'club' ? clubCompleto(config.club) : (config as unknown as Record<string, Record<string, unknown>>)[s.clave] ?? {}} onGuardado={recargar} />)}
+      {SECCIONES.map((s) => <SeccionCfg key={s.clave} {...s} valor={s.clave === 'club' ? clubCompleto(config.club) : s.clave === 'inicio' ? inicioCompleto(config.inicio) : (config as unknown as Record<string, Record<string, unknown>>)[s.clave] ?? {}} onGuardado={recargar} />)}
       <TiposEntrada />
       <Card><h2 className="text-xl font-bold">Bolsas</h2><p className="mt-1">La bolsa, lo que trae, los adicionales y las fotos ahora se editan en la pestaña <strong>Bolsa</strong> del panel.</p></Card>
-      <RecorridoEditor valor={config.recorrido} onGuardado={recargar} />
       <FaqEditor faq={config.faq ?? []} onGuardado={recargar} />
     </div>
   )
@@ -245,49 +244,5 @@ function CampoImagen({ label, hint, valor, onChange }: { label: string; hint?: s
       {error && <p className="text-sm font-bold text-error">{error}</p>}
       {valor && <p className="text-xs text-bosque/70">Tocá <strong>Guardar</strong> abajo para que se vea en la web.</p>}
     </div>
-  )
-}
-
-function RecorridoEditor({ valor, onGuardado }: { valor: unknown; onGuardado: () => void }) {
-  const [lista, setLista] = useState<Tarjeta[]>(() => recorrido(valor))
-  const [msg, setMsg] = useState('')
-  useEffect(() => setLista(recorrido(valor)), [valor])
-  const set = (i: number, k: keyof Tarjeta, v: unknown) => setLista((l) => l.map((x, j) => (j === i ? { ...x, [k]: v } : x)))
-  const mover = (i: number, d: number) => setLista((l) => { const n = [...l]; const j = i + d; if (j < 0 || j >= n.length) return l; [n[i], n[j]] = [n[j], n[i]]; return n })
-  async function guardar() {
-    const { error } = await supabase.from('config').upsert({ clave: 'recorrido', valor: lista.filter((t) => t.titulo.trim()), publico: true })
-    setMsg(error ? 'Error: ' + error.message : 'Guardado ✓'); if (!error) onGuardado(); setTimeout(() => setMsg(''), 2500)
-  }
-  return (
-    <Card className="space-y-3">
-      <h2 className="text-xl font-bold">"El recorrido" (tarjetas del inicio)</h2>
-      <p className="text-sm text-bosque/70">Se ven en el inicio completo (sin modo Próximamente) si está tildado "Mostrar El recorrido" en Sitio público.</p>
-      {lista.map((t, i) => (
-        <div key={i} className="space-y-2 rounded-2xl bg-fondo p-3" style={{ borderLeft: `8px solid var(--color-${t.color || 'arcilla'})` }}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-bold">Tarjeta {i + 1}</p>
-            <div className="flex gap-2 text-sm font-bold">
-              <button type="button" className="underline" onClick={() => mover(i, -1)} aria-label="Subir">↑</button>
-              <button type="button" className="underline" onClick={() => mover(i, 1)} aria-label="Bajar">↓</button>
-              <label className="flex items-center gap-1"><input type="checkbox" className="size-4 accent-bosque" checked={t.visible !== false} onChange={(e) => set(i, 'visible', e.target.checked)} /> Visible</label>
-              <button type="button" className="text-error underline" onClick={() => setLista(lista.filter((_, j) => j !== i))}>Quitar</button>
-            </div>
-          </div>
-          <Field label="Línea chica (fecha, horario…)"><Input value={t.etiqueta} onChange={(e) => set(i, 'etiqueta', e.target.value)} /></Field>
-          <Field label="Título"><Input value={t.titulo} onChange={(e) => set(i, 'titulo', e.target.value)} /></Field>
-          <Field label="Texto"><Textarea rows={2} value={t.texto} onChange={(e) => set(i, 'texto', e.target.value)} /></Field>
-          <div className="grid grid-cols-2 gap-2">
-            <Field label="Lleva a"><select className="w-full rounded-xl border-2 border-secundario bg-white px-3 py-2" value={t.link} onChange={(e) => set(i, 'link', e.target.value)}>
-              {LINKS.map((l) => <option key={l.valor} value={l.valor}>{l.nombre}</option>)}</select></Field>
-            <Field label="Color"><select className="w-full rounded-xl border-2 border-secundario bg-white px-3 py-2" value={t.color} onChange={(e) => set(i, 'color', e.target.value)}>
-              {COLORES.map((c) => <option key={c.valor} value={c.valor}>{c.nombre}</option>)}</select></Field>
-          </div>
-        </div>
-      ))}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button variante="suave" onClick={() => setLista([...lista, { etiqueta: '', titulo: '', texto: '', link: '', color: 'arcilla' }])}>+ Tarjeta</Button>
-        <Button onClick={guardar}>Guardar recorrido</Button><span className="font-bold">{msg}</span>
-      </div>
-    </Card>
   )
 }
