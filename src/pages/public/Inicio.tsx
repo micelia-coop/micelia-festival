@@ -17,8 +17,8 @@ export default function Inicio() {
   // Cada tarjeta aparece solo si su sección está visible en Configuración → Sitio público.
   const proyectos = [
     { ver: s.mostrar_club, to: '/universa-club', titulo: 'Universa Club', texto: clubCompleto(config.club).bajada, color: 'var(--color-arcilla)' },
-    { ver: s.mostrar_bolsa, to: '/bolsa-celestial', titulo: 'Bolsa Celestial', texto: 'Productos de marcas emprendedoras, para regalar o autoregalarte.', color: 'var(--color-amor)' },
     { ver: s.mostrar_propuesta, to: '/marcas-aliadas', titulo: 'Marcas aliadas', texto: 'Los proyectos que tejen esta red con nosotras.', color: 'var(--color-bosque)' },
+    { ver: s.mostrar_bolsa, to: '/bolsa-celestial', titulo: 'Bolsa Celestial', texto: 'Productos de marcas emprendedoras, para regalar o autoregalarte.', color: 'var(--color-amor)' },
     { ver: true, to: '/desafio', titulo: 'Desafío de Gratitud', texto: '21 días, un video corto por día. Online y gratis.', color: 'var(--color-lavanda)' },
   ].filter((p) => p.ver)
 
