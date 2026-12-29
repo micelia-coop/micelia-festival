@@ -70,7 +70,7 @@ export default function MiPedido() {
             </li>
           ))}
         </ul>
-        {(p.descuento ?? 0) > 0 && <p className="flex justify-between py-1 text-exito"><span>🎁 Descuento con entrada {p.descuento_entrada}</span><span className="font-bold">− {pesos(p.descuento!)}</span></p>}
+        {(p.descuento ?? 0) > 0 && <p className="flex justify-between py-1 text-exito"><span>🎁 Código de descuento {p.descuento_entrada}</span><span className="font-bold">− {pesos(p.descuento!)}</span></p>}
         <p className="mt-2 flex justify-between border-t-2 border-bosque pt-2 text-lg font-bold"><span>{porWhatsapp && p.estado !== 'pagado' ? 'Precio de lista' : 'Total'}</span><span>{pesos(p.total)}</span></p>
         {porWhatsapp && p.estado !== 'pagado' && <p className="mt-1 text-sm text-bosque/80">💜 Si te corresponde una promo, {p.pago.cobra ?? 'quien vende'} te confirma el monto final por WhatsApp.</p>}
         {p.tipo === 'bolsa' && (

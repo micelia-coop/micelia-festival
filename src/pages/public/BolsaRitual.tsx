@@ -12,6 +12,20 @@ type Bolsa = { id: string; nombre: string; descripcion: string | null; precio_ba
 type Base = { bolsa_id: string; cantidad: number; productos: { nombre: string; descripcion: string | null; foto_path: string | null; marcas: { nombre: string } | null } | null }
 type Extra = { id: string; nombre: string; descripcion: string | null; precio: number; foto_path: string | null; marcas: { nombre: string } | null }
 
+type Desc = { ok: boolean; tipo?: 'canje' | 'pct'; pct?: number; monto?: number; mensaje: string }
+
+/** La base responde hablando de "entradas"; acá se muestra siempre como código de descuento. */
+function textoCodigo(r: Desc): string {
+  if (r.ok) return r.tipo === 'pct' ? `¡Listo! Tenés ${r.pct}% de descuento.` : '¡Listo! Aplicamos tu descuento.'
+  return errorCodigo(r.mensaje)
+}
+function errorCodigo(m: string): string {
+  if (/^No encontramos ese código/.test(m)) return 'No encontramos ese código de descuento. Revisalo y probá de nuevo.'
+  if (/^Esa entrada ya usó/.test(m)) return 'Ese código de descuento ya se usó.'
+  if (/^(Esta entrada no tiene beneficio|Esa entrada todavía no está pagada|Por ahora no hay beneficio)/.test(m)) return 'Ese código de descuento no está activo.'
+  return m
+}
+
 export default function BolsaRitual() {
   const { config } = useConfig()
   const nav = useNavigate()
@@ -28,7 +42,7 @@ export default function BolsaRitual() {
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
   const [codigo, setCodigo] = useState('')
-  const [desc, setDesc] = useState<{ ok: boolean; tipo?: 'canje' | 'pct'; pct?: number; monto?: number; mensaje: string } | null>(null)
+  const [desc, setDesc] = useState<Desc | null>(null)
   const abiertas = config.ventas.bolsas_abiertas === true
 
   useEffect(() => {
@@ -56,8 +70,8 @@ export default function BolsaRitual() {
   async function aplicarCodigo() {
     if (!codigo.trim()) return
     try {
-      const r = await rpc<NonNullable<typeof desc>>('verificar_codigo_descuento', { p_codigo: codigo.trim() })
-      setDesc(!r.ok && r.mensaje.startsWith('No encontramos') ? { ...r, mensaje: 'No encontramos ese código. Revisalo y probá de nuevo.' } : r)
+      const r = await rpc<Desc>('verificar_codigo_descuento', { p_codigo: codigo.trim() })
+      setDesc({ ...r, mensaje: textoCodigo(r) })
     }
     catch (e) { setDesc({ ok: false, mensaje: (e as Error).message }) }
   }
@@ -82,7 +96,7 @@ export default function BolsaRitual() {
         return
       }
       nav(`/p/${r.token}`)
-    } catch (err) { setError((err as Error).message); setEnviando(false) }
+    } catch (err) { setError(errorCodigo((err as Error).message)); setEnviando(false) }
   }
 
   const Stepper = ({ v, onMenos, onMas, label }: { v: number; onMenos: () => void; onMas: () => void; label: string }) => (
@@ -161,21 +175,21 @@ export default function BolsaRitual() {
             </fieldset>
             {(
               <div className="space-y-2 rounded-2xl bg-amor/10 p-3">
-                <p className="text-sm font-bold">🎁 ¿Tenés un código?</p>
+                <p className="text-sm font-bold">🎁 ¿Tenés un código de descuento?</p>
                 <div className="flex gap-2">
-                  <Input placeholder="Código (opcional)" value={codigo} autoCapitalize="characters"
-                    onChange={(e) => { setCodigo(e.target.value.toUpperCase()); setDesc(null) }} aria-label="Código" />
+                  <Input placeholder="Opcional" value={codigo} autoCapitalize="characters"
+                    onChange={(e) => { setCodigo(e.target.value.toUpperCase()); setDesc(null) }} aria-label="Código de descuento" />
                   <Button type="button" variante="suave" onClick={aplicarCodigo}>Aplicar</Button>
                 </div>
                 {desc && <p className={`text-sm font-bold ${desc.ok ? 'text-exito' : 'text-error'}`}>{desc.mensaje}</p>}
               </div>
             )}
-            <DatosComprador />
+            <DatosComprador bolsa />
             <MetodoPago valor={metodo} onChange={setMetodo} conMP={conMP} />
             <div className="space-y-1 border-t border-secundario pt-3 text-sm">
               <p className="flex justify-between"><span>{cantBolsa} × {bolsa.nombre}</span><span>{pesos(cantBolsa * bolsa.precio_base)}</span></p>
               {totalExtras > 0 && <p className="flex justify-between"><span>Extras</span><span>{pesos(totalExtras)}</span></p>}
-              {descuento > 0 && <p className="flex justify-between font-bold text-exito"><span>{desc?.tipo === 'canje' ? 'Canje de tu entrada' : 'Descuento con código'}</span><span>− {pesos(descuento)}</span></p>}
+              {descuento > 0 && <p className="flex justify-between font-bold text-exito"><span>Código de descuento</span><span>− {pesos(descuento)}</span></p>}
               <p className="flex items-baseline justify-between pt-1"><span className="text-base font-bold">Total</span><span className="font-display text-3xl font-bold">{pesos(total)}</span></p>
             </div>
             {error && <Alerta tipo="error">{error}</Alerta>}
