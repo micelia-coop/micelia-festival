@@ -7,7 +7,8 @@ export function numeroWa(n?: string | null): string | null {
   if (d.startsWith('54')) d = d.slice(2)
   if (d.startsWith('9')) d = d.slice(1)
   if (d.startsWith('0')) d = d.slice(1)
-  d = d.replace(/^(\d{2,4})15(\d{6,8})$/, '$1$2') // saca el 15 del celular
+  // Saca el 15 del celular solo si sobra: con 10 dígitos ya está completo (ej. 261 555 1234 contiene un "15").
+  if (d.length === 12) d = d.replace(/^(\d{2,4})15(\d{6,8})$/, '$1$2')
   return '549' + d
 }
 

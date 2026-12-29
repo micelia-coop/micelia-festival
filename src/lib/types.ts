@@ -8,12 +8,8 @@ export type Ventas = { entradas_abiertas?: boolean; bolsas_abiertas?: boolean; m
 export type DesafioCfg = { titulo?: string; bajada?: string; gestiona?: string; consentimiento?: string; canal_url?: string; canal_texto?: string; instagram_respira?: string; bonus?: string }
 export type Faq = { p: string; r: string }[]
 export type Sitio = {
-  teaser: boolean
   mostrar_entradas: boolean; mostrar_bolsa: boolean; mostrar_marcas: boolean
-  mostrar_postulacion: boolean; mostrar_info: boolean; mostrar_recorrido: boolean; mostrar_propuesta: boolean
-  teaser_kicker?: string; teaser_titulo?: string; teaser_bajada?: string
-  teaser_fecha_label?: string; teaser_fecha?: string; cuenta_hasta?: string
-  teaser_img_movil?: string | null; teaser_img_desktop?: string | null; teaser_velo?: boolean
+  mostrar_postulacion: boolean; mostrar_info: boolean; mostrar_propuesta: boolean; mostrar_club: boolean
 }
 
 export type Config = {
@@ -21,7 +17,8 @@ export type Config = {
   bolsa: { direccion_petruca?: string; titulo?: string; bajada?: string; descuento_entrada_pct?: string | number | null }; canje: { fecha?: string; desde?: string; hasta?: string }
   sitio: Sitio
   propuesta?: unknown
-  recorrido?: unknown
+  club?: unknown
+  inicio?: unknown
 }
 
 export type TipoEntrada = {
